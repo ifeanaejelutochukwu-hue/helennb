@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Announcements{% endblock %}
+{% block page_title %}Announcements{% endblock %}
+{% block breadcrumb %} / Communication / Announcements{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-title"><i class="fas fa-bullhorn"></i> Announcements</div>
+  {% if request.user.is_admin or request.user.is_teacher %}
+  <a href="{% url 'announcement_create' %}" class="btn-hb-danger"><i class="fas fa-plus"></i> New Announcement</a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  {% for ann in announcements %}
+  <div class="col-md-6">
+    <div class="announcement-card {{ ann.priority }} p-4">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <a href="{% url 'announcement_detail' ann.pk %}" class="fw-800 text-navy" style="font-size:15px;">{{ ann.title }}</a>
+        <span class="badge-hb
+          {% if ann.priority == 'urgent' %}badge-inactive
+          {% elif ann.priority == 'high' %}badge-pending
+          {% else %}badge-active{% endif %}">
+          {{ ann.get_priority_display }}
+        </span>
+      </div>
+      <p style="font-size:13px;color:var(--hb-text-muted);" class="mb-2">
+        {{ ann.content|truncatechars:150 }}
+      </p>
+      <div class="d-flex justify-content-between align-items-center" style="font-size:11px;color:var(--hb-text-muted);">
+        <span><i class="fas fa-users me-1"></i> {{ ann.get_audience_display }}</span>
+        <span><i class="fas fa-calendar me-1"></i> {{ ann.publish_date|date:"d M Y" }}</span>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body text-center text-muted py-5">
+        <i class="fas fa-bullhorn fa-3x mb-3 opacity-25"></i>
+        <h5 class="text-muted">No announcements yet</h5>
+        <p>Announcements will appear here once published.</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{{ form_title|default:"Fee Structure Form" }}{% endblock %}
+{% block page_title %}{{ form_title|default:"Fee Structure Form" }}{% endblock %}
+{% block breadcrumb %} / Finance / <a href="{% url 'fee_structure_list' %}">Fee Structures</a> / {{ form_title|default:"Form" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <form method="post">
+      {% csrf_token %}
+      <div class="card">
+        <div class="card-header card-navy-header">
+          <div class="card-header-title"><i class="fas fa-file-invoice-dollar"></i> {{ form_title|default:"Fee Structure Form" }}</div>
+        </div>
+        <div class="card-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Class Level <span class="text-danger">*</span></label>
+              {{ form.class_level }}
+              {% if form.class_level.errors %}
+              <div class="text-danger small mt-1">{{ form.class_level.errors.as_text }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Fee Category <span class="text-danger">*</span></label>
+              {{ form.fee_category }}
+              {% if form.fee_category.errors %}
+              <div class="text-danger small mt-1">{{ form.fee_category.errors.as_text }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Academic Year <span class="text-danger">*</span></label>
+              {{ form.academic_year }}
+              {% if form.academic_year.errors %}
+              <div class="text-danger small mt-1">{{ form.academic_year.errors.as_text }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Term <span class="text-danger">*</span></label>
+              {{ form.term }}
+              {% if form.term.errors %}
+              <div class="text-danger small mt-1">{{ form.term.errors.as_text }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Amount (₦) <span class="text-danger">*</span></label>
+              {{ form.amount }}
+              {% if form.amount.errors %}
+              <div class="text-danger small mt-1">{{ form.amount.errors.as_text }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Due Date</label>
+              {{ form.due_date }}
+              {% if form.due_date.errors %}
+              <div class="text-danger small mt-1">{{ form.due_date.errors.as_text }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="card-footer d-flex gap-2 justify-content-end" style="background:var(--hb-grey-light);">
+          <a href="{% url 'fee_structure_list' %}" class="btn btn-outline-secondary"><i class="fas fa-times me-1"></i> Cancel</a>
+          <button type="submit" class="btn-hb-primary"><i class="fas fa-save me-1"></i> Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

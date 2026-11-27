@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load academics_extras %}
+{% block title %}Enter Grades{% endblock %}
+{% block page_title %}Grade Entry{% endblock %}
+{% block breadcrumb %}&nbsp;/&nbsp;<a href="{% url 'grade_list' %}">Grades</a>&nbsp;/&nbsp;Entry{% endblock %}
+
+{% block extra_css %}
+<style>
+.entry-hero {
+  background: linear-gradient(135deg, var(--hb-navy-dark), var(--hb-navy));
+  border-radius: 14px; padding: 22px 28px; margin-bottom: 24px;
+  box-shadow: 0 6px 24px rgba(26,35,126,0.18); display: flex; align-items: center; gap: 20px;
+  position: relative; overflow: hidden;
+}
+.entry-hero::before {
+  content: ''; position: absolute; top: -30px; right: -30px;
+  width: 140px; height: 140px;
+  background: radial-gradient(circle, rgba(255,215,0,0.1), transparent 60%); border-radius: 50%;
+}
+.entry-hero-icon { width: 52px; height: 52px; border-radius: 14px; background: rgba(255,215,0,0.15); display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--hb-yellow); flex-shrink: 0; }
+.score-input {
+  width: 70px; padding: 8px 10px; text-align: center;
+  border: 1.5px solid var(--hb-grey); border-radius: 8px;
+  font-size: 14px; font-weight: 600; font-family: inherit;
+  background: var(--hb-grey-light); transition: all 0.2s;
+}
+.score-input:focus { border-color: var(--hb-navy); background: white; box-shadow: 0 0 0 3px rgba(26,35,126,0.09); outline: none; }
+.score-input:valid { border-color: #43a047; }
+.live-total { font-size: 16px; font-weight: 800; color: var(--hb-navy); min-width: 36px; text-align: center; }
+.grade-preview { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Entry Hero Header -->
+<div class="entry-hero">
+  <div class="entry-hero-icon"><i class="fas fa-pen"></i></div>
+  <div style="position:relative;z-index:1;">
+    <div style="font-size:19px;font-weight:800;color:white;">{{ class_level }} — {{ subject }}</div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.65);margin-top:3px;">
+      {{ term }} &nbsp;&bull;&nbsp; {{ students|length }} student{{ students|length|pluralize }}
+    </div>
+  </div>
+  <div class="ms-auto d-flex gap-2" style="position:relative;z-index:1;">
+    <a href="{% url 'grade_list' %}" style="color:rgba(255,255,255,0.65);font-size:13px;font-weight:600;">
+      <i class="fas fa-times me-1"></i> Cancel
+    </a>
+  </div>
+</div>
+
+<!-- Scoring Key -->
+<div class="card mb-3">
+  <div class="card-body py-2 px-3">
+    <div class="d-flex gap-3 flex-wrap align-items-center" style="font-size:12px;color:var(--hb-text-muted);">
+      <span style="font-weight:700;color:var(--hb-text);">Grading:</span>
+      <span style="color:#2e7d32;font-weight:700;">A = 75–100 (Excellent)</span>
+      <span style="color:#1565c0;font-weight:700;">B = 65–74 (Very Good)</span>
+      <span style="color:#e65100;font-weight:700;">C = 55–64 (Good)</span>
+      <span style="color:#f57f17;font-weight:700;">D = 45–54 (Pass)</span>
+      <span style="color:#b71c1c;font-weight:700;">F = 0–44 (Fail)</span>
+    </div>
+  </div>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-title"><i class="fas fa-list"></i> Student Scores</div>
+      <button type="button" onclick="fillAll()" class="btn btn-sm btn-outline-secondary" style="border-radius:8px;font-size:12px;">
+        <i class="fas fa-magic me-1"></i> Fill Zeros
+      </button>
+    </div>
+    <div class="table-responsive">
+      <table class="hb-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th style="text-align:center;">1st CA<br><small style="opacity:.7;">/20</small></th>
+            <th style="text-align:center;">2nd CA<br><small style="opacity:.7;">/20</small></th>
+            <th style="text-align:center;">Exam<br><small style="opacity:.7;">/60</small></th>
+            <th style="text-align:center;">Total</th>
+            <th style="text-align:center;">Grade</th>
+            <th>Remark</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+          {% with existing_grades|get_item:student.pk as eg %}
+          <tr>
+            <td style="color:var(--hb-text-muted);font-size:12px;">{{ forloop.counter }}</td>
+            <td>
+              <div style="font-weight:600;font-size:13.5px;">{{ student.get_full_name }}</div>
+              <div style="font-size:11px;color:var(--hb-text-muted);">{{ student.admission_number }}</div>
+            </td>
+            <td style="text-align:center;">
+              <input type="number" name="ca1_{{ student.pk }}"
+                class="score-input ca1-input" min="0" max="20" step="0.5"
+                value="{{ eg.ca1|default:'0' }}"
+                data-row="{{ forloop.counter }}" onchange="calcTotal({{ forloop.counter }})">
+            </td>
+            <td style="text-align:center;">
+              <input type="number" name="ca2_{{ student.pk }}"
+                class="score-input ca2-input" min="0" max="20" step="0.5"
+                value="{{ eg.ca2|default:'0' }}"
+                data-row="{{ forloop.counter }}" onchange="calcTotal({{ forloop.counter }})">
+            </td>
+            <td style="text-align:center;">
+              <input type="number" name="exam_{{ student.pk }}"
+                class="score-input exam-input" min="0" max="60" step="0.5"
+                value="{{ eg.exam|default:'0' }}"
+                data-row="{{ forloop.counter }}" onchange="calcTotal({{ forloop.counter }})">
+            </td>
+            <td style="text-align:center;">
+              <span class="live-total" id="total-{{ forloop.counter }}">{{ eg.total|default:'0' }}</span>
+            </td>
+            <td style="text-align:center;">
+              <span class="grade-preview" id="grade-{{ forloop.counter }}" style="background:#e3f2fd;color:#1565c0;">—</span>
+            </td>
+            <td>
+              <input type="text" name="remarks_{{ student.pk }}"
+                class="form-control" style="min-width:130px;font-size:12px;"
+                placeholder="Optional remark"
+                value="{{ eg.remarks|default:'' }}">
+            </td>
+          </tr>
+          {% endwith %}
+          {% empty %}
+          <tr><td colspan="8" class="text-center py-4" style="color:var(--hb-text-muted);">No active students in this class.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card-body border-top d-flex gap-3 align-items-center">
+      <button type="submit" class="btn-hb-primary" style="padding:12px 28px;font-size:14px;">
+        <i class="fas fa-save me-1"></i> Save All Grades
+      </button>
+      <a href="{% url 'grade_list' %}" class="btn btn-outline-secondary rounded-3 px-4">Cancel</a>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getGradeLetter(total) {
+  if (total >= 75) return { letter: 'A', bg: '#e8f5e9', color: '#2e7d32' };
+  if (total >= 65) return { letter: 'B', bg: '#e3f2fd', color: '#1565c0' };
+  if (total >= 55) return { letter: 'C', bg: '#fff8e1', color: '#e65100' };
+  if (total >= 45) return { letter: 'D', bg: '#fff3e0', color: '#f57f17' };
+  if (total >= 40) return { letter: 'E', bg: '#fce4ec', color: '#c62828' };
+  return { letter: 'F', bg: '#ffebee', color: '#b71c1c' };
+}
+
+function calcTotal(row) {
+  const ca1  = parseFloat(document.querySelector(`.ca1-input[data-row="${row}"]`)?.value) || 0;
+  const ca2  = parseFloat(document.querySelector(`.ca2-input[data-row="${row}"]`)?.value) || 0;
+  const exam = parseFloat(document.querySelector(`.exam-input[data-row="${row}"]`)?.value) || 0;
+  const total = ca1 + ca2 + exam;
+
+  const totalEl = document.getElementById('total-' + row);
+  const gradeEl = document.getElementById('grade-' + row);
+
+  if (totalEl) totalEl.textContent = total.toFixed(total % 1 === 0 ? 0 : 1);
+
+  const g = getGradeLetter(total);
+  if (gradeEl) {
+    gradeEl.textContent = g.letter;
+    gradeEl.style.background = g.bg;
+    gradeEl.style.color = g.color;
+  }
+}
+
+// Initialise all rows on load
+document.addEventListener('DOMContentLoaded', () => {
+  const rows = document.querySelectorAll('.ca1-input');
+  rows.forEach(el => calcTotal(el.dataset.row));
+});
+
+function fillAll() {
+  document.querySelectorAll('.score-input').forEach(el => {
+    if (!el.value || el.value == '') el.value = '0';
+  });
+  document.querySelectorAll('.ca1-input').forEach(el => calcTotal(el.dataset.row));
+}
+</script>
+{% endblock %}

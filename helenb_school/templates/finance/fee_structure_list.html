@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Fee Structures{% endblock %}
+{% block page_title %}Fee Structures{% endblock %}
+{% block breadcrumb %} / Finance / Fee Structures{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header-title"><i class="fas fa-file-invoice-dollar"></i> Fee Structures</div>
+    <div class="page-header-subtitle">Define fee amounts per class and term</div>
+  </div>
+  {% if request.user.is_admin %}
+  <a href="{% url 'fee_structure_create' %}" class="btn-hb-primary"><i class="fas fa-plus"></i> Add Fee Structure</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-header-title"><i class="fas fa-list"></i> Fee Structure Records</div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="hb-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Class Level</th>
+            <th>Fee Category</th>
+            <th>Term</th>
+            <th>Amount (₦)</th>
+            <th>Due Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fs in fee_structures %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td class="fw-semibold">{{ fs.class_level.name }}</td>
+            <td>{{ fs.fee_category.name }}</td>
+            <td>{{ fs.term.name }}</td>
+            <td class="fw-bold text-navy">₦{{ fs.amount|floatformat:2 }}</td>
+            <td>
+              {% if fs.due_date %}
+              {{ fs.due_date|date:"d M Y" }}
+              {% else %}
+              <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if request.user.is_admin %}
+              <a href="{% url 'fee_structure_edit' fs.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                <i class="fas fa-edit"></i>
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-5">
+              <i class="fas fa-file-invoice-dollar fa-2x mb-2 opacity-25"></i>
+              <p class="mb-0">No fee structures found.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

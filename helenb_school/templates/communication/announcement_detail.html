@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{{ announcement.title }}{% endblock %}
+{% block page_title %}Announcement{% endblock %}
+{% block breadcrumb %} / <a href="{% url 'announcement_list' %}">Announcements</a> / Detail{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-navy-header">
+        <div class="d-flex justify-content-between align-items-center">
+          <h4 class="mb-0 text-white fw-800">{{ announcement.title }}</h4>
+          <span class="badge-hb
+            {% if announcement.priority == 'urgent' %}badge-inactive
+            {% elif announcement.priority == 'high' %}badge-pending
+            {% else %}badge-active{% endif %}">
+            {{ announcement.get_priority_display }}
+          </span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="d-flex gap-3 mb-3" style="font-size:12px;color:var(--hb-text-muted);">
+          <span><i class="fas fa-users me-1"></i> {{ announcement.get_audience_display }}</span>
+          <span><i class="fas fa-calendar me-1"></i> {{ announcement.publish_date|date:"d M Y" }}</span>
+          {% if announcement.published_by %}
+          <span><i class="fas fa-user me-1"></i> {{ announcement.published_by.get_full_name }}</span>
+          {% endif %}
+        </div>
+        <hr>
+        <div style="font-size:14px;line-height:1.8;">{{ announcement.content|linebreaks }}</div>
+
+        {% if announcement.attachment %}
+        <hr>
+        <a href="{{ announcement.attachment.url }}" target="_blank" class="btn-hb-yellow">
+          <i class="fas fa-paperclip me-1"></i> Download Attachment
+        </a>
+        {% endif %}
+      </div>
+      <div class="card-footer d-flex gap-2">
+        <a href="{% url 'announcement_list' %}" class="btn btn-outline-secondary rounded-hb"><i class="fas fa-arrow-left me-1"></i> Back</a>
+        {% if request.user.is_admin %}
+        <a href="{% url 'announcement_edit' announcement.pk %}" class="btn-hb-primary"><i class="fas fa-edit me-1"></i> Edit</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

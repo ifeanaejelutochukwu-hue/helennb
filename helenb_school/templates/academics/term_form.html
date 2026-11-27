@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}{{ form_title|default:"Term Form" }}{% endblock %}
+{% block page_title %}{{ form_title|default:"Term Form" }}{% endblock %}
+{% block breadcrumb %} / <a href="{% url 'term_list' %}">Terms</a> / {{ form_title|default:"Form" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <form method="post">
+      {% csrf_token %}
+      <div class="card">
+        <div class="card-header card-navy-header">
+          <div class="card-header-title"><i class="fas fa-calendar-alt"></i> {{ form_title|default:"Term Form" }}</div>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Academic Year <span class="text-danger">*</span></label>
+            {{ form.academic_year }}
+            {% if form.academic_year.errors %}
+            <div class="text-danger small mt-1">{{ form.academic_year.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Term Name <span class="text-danger">*</span></label>
+            {{ form.name }}
+            <div class="form-text">e.g. First Term, Second Term, Third Term</div>
+            {% if form.name.errors %}
+            <div class="text-danger small mt-1">{{ form.name.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Start Date <span class="text-danger">*</span></label>
+              {{ form.start_date }}
+              {% if form.start_date.errors %}
+              <div class="text-danger small mt-1">{{ form.start_date.errors.as_text }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">End Date <span class="text-danger">*</span></label>
+              {{ form.end_date }}
+              {% if form.end_date.errors %}
+              <div class="text-danger small mt-1">{{ form.end_date.errors.as_text }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="form-check">
+              {{ form.is_current }}
+              <label class="form-check-label fw-semibold" for="{{ form.is_current.id_for_label }}">
+                Set as Current Term
+              </label>
+            </div>
+            {% if form.is_current.errors %}
+            <div class="text-danger small mt-1">{{ form.is_current.errors.as_text }}</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card-footer d-flex gap-2 justify-content-end" style="background:var(--hb-grey-light);">
+          <a href="{% url 'term_list' %}" class="btn btn-outline-secondary"><i class="fas fa-times me-1"></i> Cancel</a>
+          <button type="submit" class="btn-hb-primary"><i class="fas fa-save me-1"></i> Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

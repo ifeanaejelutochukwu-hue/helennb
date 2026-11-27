@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Report{% endblock %}
+{% block page_title %}{{ class_level }} Attendance{% endblock %}
+{% block breadcrumb %} / <a href="{% url 'reports_home' %}">Reports</a> / Attendance{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header-title"><i class="fas fa-clipboard-check"></i> {{ class_level }} Attendance Report</div>
+    <div class="page-header-subtitle">{{ term }}</div>
+  </div>
+  <a href="{% url 'reports_home' %}" class="btn btn-outline-secondary rounded-hb"><i class="fas fa-arrow-left me-1"></i> Back</a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="hb-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student Name</th>
+          <th>Admission No</th>
+          <th>Total Days</th>
+          <th>Present</th>
+          <th>Absent</th>
+          <th>Late</th>
+          <th>Attendance %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in report_data %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td><a href="{% url 'student_detail' d.student.pk %}" class="fw-bold">{{ d.student.get_full_name }}</a></td>
+          <td><code>{{ d.student.admission_number }}</code></td>
+          <td>{{ d.total }}</td>
+          <td class="text-success fw-bold">{{ d.present }}</td>
+          <td class="text-danger fw-bold">{{ d.absent }}</td>
+          <td class="text-warning fw-bold">{{ d.late }}</td>
+          <td style="min-width:160px;">
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress-bar-hb flex-grow-1" style="width:100px;">
+                <div class="progress-fill
+                  {% if d.percentage >= 80 %}green
+                  {% elif d.percentage >= 50 %}yellow
+                  {% else %}red{% endif %}"
+                  style="width:{{ d.percentage }}%;"></div>
+              </div>
+              <strong style="font-size:13px;">{{ d.percentage }}%</strong>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No attendance data found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

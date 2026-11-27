@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}{{ form_title|default:"Subject Form" }}{% endblock %}
+{% block page_title %}{{ form_title|default:"Subject Form" }}{% endblock %}
+{% block breadcrumb %} / <a href="{% url 'subject_list' %}">Subjects</a> / {{ form_title|default:"Form" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <form method="post">
+      {% csrf_token %}
+      <div class="card">
+        <div class="card-header card-navy-header">
+          <div class="card-header-title"><i class="fas fa-book-open"></i> {{ form_title|default:"Subject Form" }}</div>
+        </div>
+        <div class="card-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Subject Name <span class="text-danger">*</span></label>
+              {{ form.name }}
+              {% if form.name.errors %}
+              <div class="text-danger small mt-1">{{ form.name.errors.as_text }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Subject Code <span class="text-danger">*</span></label>
+              {{ form.code }}
+              <div class="form-text">e.g. ENG, MTH</div>
+              {% if form.code.errors %}
+              <div class="text-danger small mt-1">{{ form.code.errors.as_text }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Class Levels</label>
+            <div style="border:1px solid #dee2e6;border-radius:8px;padding:12px;max-height:200px;overflow-y:auto;">
+              {{ form.class_levels }}
+            </div>
+            <div class="form-text">Hold Ctrl/Cmd to select multiple classes.</div>
+            {% if form.class_levels.errors %}
+            <div class="text-danger small mt-1">{{ form.class_levels.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+            <div class="text-danger small mt-1">{{ form.description.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <div class="form-check">
+              {{ form.is_active }}
+              <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">
+                Active Subject
+              </label>
+            </div>
+            {% if form.is_active.errors %}
+            <div class="text-danger small mt-1">{{ form.is_active.errors.as_text }}</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card-footer d-flex gap-2 justify-content-end" style="background:var(--hb-grey-light);">
+          <a href="{% url 'subject_list' %}" class="btn btn-outline-secondary"><i class="fas fa-times me-1"></i> Cancel</a>
+          <button type="submit" class="btn-hb-primary"><i class="fas fa-save me-1"></i> Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

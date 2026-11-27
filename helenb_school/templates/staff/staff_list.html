@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block title %}Staff{% endblock %}
+{% block page_title %}Staff Members{% endblock %}
+{% block breadcrumb %}&nbsp;/&nbsp;Staff{% endblock %}
+
+{% block extra_css %}
+<style>
+.staff-avatar {
+  width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--hb-yellow);
+}
+.staff-initials {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--hb-navy), var(--hb-navy-light));
+  color: white; font-weight: 800; font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.role-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  background: var(--hb-navy); display: inline-block; margin-right: 6px;
+}
+.dept-tag {
+  background: rgba(26,35,126,0.08); color: var(--hb-navy);
+  padding: 2px 10px; border-radius: 99px; font-size: 11px; font-weight: 600;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header-title"><i class="fas fa-chalkboard-teacher"></i> Staff Members</div>
+    <div class="page-header-subtitle">Manage all teaching and non-teaching staff</div>
+  </div>
+  {% if request.user.is_admin %}
+  <a href="{% url 'staff_create' %}" class="btn-hb-primary"><i class="fas fa-plus"></i> Add Staff</a>
+  {% endif %}
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+  <div class="card-body py-3">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <input type="text" name="q" class="form-control" placeholder="Search name, staff ID, email…" value="{{ query }}">
+      </div>
+      <div class="col-md-3">
+        <select name="department" class="form-select">
+          <option value="">All Departments</option>
+          {% for dept in departments %}
+          <option value="{{ dept.pk }}" {% if selected_department == dept.pk|stringformat:'s' %}selected{% endif %}>{{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="role" class="form-select">
+          <option value="">All Roles</option>
+          {% for val, label in role_choices %}
+          <option value="{{ val }}" {% if selected_role == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn-hb-primary w-100 justify-content-center"><i class="fas fa-search"></i> Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Staff Table -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-header-title"><i class="fas fa-list"></i> Staff Directory
+      <span style="background:var(--hb-navy);color:white;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700;margin-left:8px;">{{ staff_members|length }}</span>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="hb-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Staff Member</th>
+          <th>Staff ID</th>
+          <th>Role</th>
+          <th>Department</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in staff_members %}
+        <tr>
+          <td style="color:var(--hb-text-muted);font-size:12px;">{{ forloop.counter }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if s.photo %}
+              <img src="{{ s.photo.url }}" class="staff-avatar">
+              {% else %}
+              <div class="staff-initials">{{ s.first_name|first|upper }}{{ s.last_name|first|upper }}</div>
+              {% endif %}
+              <div>
+                <a href="{% url 'staff_detail' s.pk %}" style="font-weight:700;color:var(--hb-text);font-size:13.5px;">{{ s.get_full_name }}</a>
+                <div style="font-size:11px;color:var(--hb-text-muted);">{{ s.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td><code style="background:var(--hb-grey-light);padding:2px 8px;border-radius:4px;font-size:12px;">{{ s.staff_id }}</code></td>
+          <td style="font-weight:600;font-size:13px;">{{ s.get_role_display }}</td>
+          <td>{% if s.department %}<span class="dept-tag">{{ s.department }}</span>{% else %}—{% endif %}</td>
+          <td style="font-size:13px;">{{ s.phone }}</td>
+          <td>
+            <span class="badge-hb {% if s.status == 'active' %}badge-active{% elif s.status == 'on_leave' %}badge-pending{% else %}badge-inactive{% endif %}">
+              {{ s.get_status_display }}
+            </span>
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'staff_detail' s.pk %}" class="btn btn-sm btn-outline-primary" style="border-radius:7px;" title="View"><i class="fas fa-eye"></i></a>
+              {% if request.user.is_admin %}
+              <a href="{% url 'staff_edit' s.pk %}" class="btn btn-sm btn-outline-secondary" style="border-radius:7px;" title="Edit"><i class="fas fa-pen"></i></a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-5" style="color:var(--hb-text-muted);">
+            <i class="fas fa-chalkboard-teacher fa-3x mb-3 d-block opacity-25"></i>
+            No staff members found.
+            {% if request.user.is_admin %}
+            <br><a href="{% url 'staff_create' %}" class="btn-hb-primary mt-3 d-inline-flex"><i class="fas fa-plus me-1"></i> Add First Staff Member</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

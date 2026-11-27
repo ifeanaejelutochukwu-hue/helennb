@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Expenses{% endblock %}
+{% block page_title %}Expenses{% endblock %}
+{% block breadcrumb %}&nbsp;/&nbsp;Finance&nbsp;/&nbsp;Expenses{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header-title"><i class="fas fa-receipt"></i> Expenses</div>
+    <div class="page-header-subtitle">
+      Total recorded: <strong style="color:var(--hb-red);">₦{{ total|floatformat:2 }}</strong>
+    </div>
+  </div>
+  {% if request.user.is_admin or request.user.is_accountant %}
+  <a href="{% url 'expense_create' %}" class="btn-hb-primary"><i class="fas fa-plus"></i> Record Expense</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="hb-table">
+      <thead>
+        <tr><th>Title</th><th>Category</th><th style="text-align:right;">Amount</th><th>Date</th><th>Recorded By</th><th>Receipt</th></tr>
+      </thead>
+      <tbody>
+        {% for exp in expenses %}
+        <tr>
+          <td style="font-weight:600;">{{ exp.title }}</td>
+          <td>
+            <span style="background:rgba(26,35,126,0.08);color:var(--hb-navy);padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;">
+              {{ exp.get_category_display }}
+            </span>
+          </td>
+          <td style="text-align:right;font-weight:700;color:var(--hb-red);">₦{{ exp.amount|floatformat:2 }}</td>
+          <td>{{ exp.date|date:"d M Y" }}</td>
+          <td style="font-size:12px;color:var(--hb-text-muted);">{{ exp.recorded_by|default:"—" }}</td>
+          <td>
+            {% if exp.receipt %}
+            <a href="{{ exp.receipt.url }}" target="_blank" class="btn btn-sm btn-outline-primary" style="border-radius:7px;"><i class="fas fa-paperclip"></i></a>
+            {% else %}<span style="color:var(--hb-text-muted);">—</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-5" style="color:var(--hb-text-muted);">
+          <i class="fas fa-receipt fa-3x mb-3 d-block opacity-25"></i>
+          No expenses recorded yet.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

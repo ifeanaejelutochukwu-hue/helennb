@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-title"><i class="fas fa-clipboard-check"></i> Attendance Records</div>
+</div>
+
+<!-- Class Selector for Bulk Attendance -->
+{% if request.user.is_admin or request.user.is_teacher %}
+<div class="card mb-4">
+  <div class="card-header"><div class="card-header-title"><i class="fas fa-chalkboard"></i> Mark Bulk Attendance by Class</div></div>
+  <div class="card-body">
+    <div class="row g-2">
+      {% for cls in classes %}
+      <div class="col-md-3">
+        <a href="{% url 'bulk_attendance' cls.pk %}" class="btn-hb-primary w-100 justify-content-center" style="padding:10px;">
+          <i class="fas fa-clipboard-list me-1"></i> {{ cls.name }}
+          <span class="badge-hb pill-{{ cls.section }} ms-1">{{ cls.get_section_display }}</span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Filter -->
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <select name="class_id" class="form-select">
+          <option value="">All Classes</option>
+          {% for cls in classes %}
+          <option value="{{ cls.pk }}" {% if selected_class == cls.pk|stringformat:'s' %}selected{% endif %}>{{ cls.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <input type="date" name="date" class="form-control" value="{{ selected_date }}">
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn-hb-primary w-100 justify-content-center"><i class="fas fa-filter"></i> Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="hb-table">
+      <thead><tr><th>#</th><th>Student</th><th>Date</th><th>Status</th><th>Term</th><th>Marked By</th><th>Remark</th></tr></thead>
+      <tbody>
+        {% for att in attendance_records %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td><a href="{% url 'student_detail' att.student.pk %}" class="fw-bold">{{ att.student.get_full_name }}</a></td>
+          <td>{{ att.date|date:"d M Y" }}</td>
+          <td>
+            <span class="badge-hb {% if att.status == 'present' %}badge-active{% elif att.status == 'absent' %}badge-inactive{% elif att.status == 'late' %}badge-pending{% else %}badge-partial{% endif %}">
+              {{ att.get_status_display }}
+            </span>
+          </td>
+          <td>{{ att.term }}</td>
+          <td>{{ att.marked_by|default:"—" }}</td>
+          <td>{{ att.remark|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No attendance records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

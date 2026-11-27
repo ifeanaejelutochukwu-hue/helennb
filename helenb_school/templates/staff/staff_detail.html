@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% block title %}{{ staff.get_full_name }}{% endblock %}
+{% block page_title %}Staff Profile{% endblock %}
+{% block breadcrumb %}&nbsp;/&nbsp;<a href="{% url 'staff_list' %}">Staff</a>&nbsp;/&nbsp;{{ staff.get_full_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.staff-hero {
+  background: linear-gradient(135deg, var(--hb-navy-dark) 0%, #1e2b8a 50%, #283593 100%);
+  border-radius: 16px; padding: 32px; position: relative; overflow: hidden;
+  margin-bottom: 24px; box-shadow: 0 8px 32px rgba(26,35,126,0.22);
+}
+.staff-hero::before {
+  content: ''; position: absolute; top: -50px; right: -50px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(255,215,0,0.1), transparent 60%); border-radius: 50%;
+}
+.staff-avatar-lg {
+  width: 88px; height: 88px; border-radius: 50%; object-fit: cover;
+  border: 3px solid rgba(255,215,0,0.5); box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.staff-avatar-initials-lg {
+  width: 88px; height: 88px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--hb-yellow-dark), var(--hb-yellow));
+  color: var(--hb-navy-dark); font-weight: 900; font-size: 30px;
+  display: flex; align-items: center; justify-content: center;
+  border: 3px solid rgba(255,255,255,0.15); box-shadow: 0 4px 16px rgba(0,0,0,0.3); flex-shrink: 0;
+}
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.info-item { padding: 11px 14px; background: var(--hb-grey-light); border-radius: 10px; border: 1px solid var(--hb-grey); }
+.info-item .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--hb-text-muted); font-weight: 700; margin-bottom: 3px; }
+.info-item .val { font-size: 13.5px; font-weight: 600; color: var(--hb-text); }
+.nav-tabs-hb { border-bottom: 2px solid var(--hb-grey); margin-bottom: 20px; display: flex; gap: 4px; }
+.nav-tab-btn { padding: 10px 18px; border: none; background: none; font-size: 13.5px; font-weight: 600; color: var(--hb-text-muted); border-bottom: 2px solid transparent; margin-bottom: -2px; cursor: pointer; transition: all 0.2s; border-radius: 6px 6px 0 0; font-family: inherit; }
+.nav-tab-btn:hover { color: var(--hb-navy); background: var(--hb-grey-light); }
+.nav-tab-btn.active { color: var(--hb-navy); border-bottom-color: var(--hb-navy); }
+.tab-panel { display: none; } .tab-panel.active { display: block; }
+.qual-card { background: var(--hb-grey-light); border: 1px solid var(--hb-grey); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-title"><i class="fas fa-chalkboard-teacher"></i> {{ staff.get_full_name }}</div>
+  {% if request.user.is_admin %}
+  <div class="d-flex gap-2">
+    <a href="{% url 'staff_edit' staff.pk %}" class="btn-hb-primary"><i class="fas fa-pen"></i> Edit</a>
+    <a href="{% url 'add_qualification' staff.pk %}" class="btn-hb-yellow"><i class="fas fa-plus"></i> Add Qualification</a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Hero -->
+<div class="staff-hero">
+  <div class="d-flex align-items-center gap-4 position-relative" style="z-index:1;">
+    {% if staff.photo %}
+    <img src="{{ staff.photo.url }}" class="staff-avatar-lg" alt="{{ staff.get_full_name }}">
+    {% else %}
+    <div class="staff-avatar-initials-lg">{{ staff.first_name|first|upper }}{{ staff.last_name|first|upper }}</div>
+    {% endif %}
+    <div>
+      <div style="font-size:22px;font-weight:800;color:white;letter-spacing:-0.3px;">{{ staff.get_full_name }}</div>
+      <div style="font-size:14px;color:rgba(255,255,255,0.65);margin-top:4px;">{{ staff.get_role_display }}{% if staff.department %} &bull; {{ staff.department }}{% endif %}</div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+        <span style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:var(--hb-yellow);border-radius:99px;padding:4px 14px;font-size:11.5px;font-weight:700;">{{ staff.staff_id }}</span>
+        <span class="badge-hb {% if staff.status == 'active' %}badge-active{% elif staff.status == 'on_leave' %}badge-pending{% else %}badge-inactive{% endif %}">{{ staff.get_status_display }}</span>
+      </div>
+    </div>
+    <div class="ms-auto d-none d-md-flex gap-3 text-center">
+      <div>
+        <div style="font-size:22px;font-weight:800;color:var(--hb-yellow);">{{ qualifications|length }}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.55);text-transform:uppercase;letter-spacing:0.6px;">Qualifications</div>
+      </div>
+      <div style="border-left:1px solid rgba(255,255,255,0.12);padding-left:20px;">
+        <div style="font-size:22px;font-weight:800;color:var(--hb-yellow);">{{ subject_assignments|length }}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.55);text-transform:uppercase;letter-spacing:0.6px;">Subjects</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Info Card -->
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header"><div class="card-header-title"><i class="fas fa-id-card"></i> Staff Details</div></div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item"><div class="lbl">Gender</div><div class="val">{{ staff.get_gender_display }}</div></div>
+          <div class="info-item"><div class="lbl">Date of Birth</div><div class="val">{{ staff.date_of_birth|date:"d M Y" }}</div></div>
+          <div class="info-item"><div class="lbl">Phone</div><div class="val">{{ staff.phone }}</div></div>
+          <div class="info-item"><div class="lbl">Email</div><div class="val" style="font-size:12px;">{{ staff.email }}</div></div>
+          <div class="info-item"><div class="lbl">Employed</div><div class="val">{{ staff.date_of_employment|date:"d M Y" }}</div></div>
+          <div class="info-item"><div class="lbl">Department</div><div class="val">{{ staff.department|default:"—" }}</div></div>
+        </div>
+        <div class="mt-3 p-3 rounded-3" style="background:var(--hb-grey-light);border:1px solid var(--hb-grey);">
+          <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.7px;color:var(--hb-text-muted);font-weight:700;margin-bottom:4px;">Address</div>
+          <div style="font-size:13px;color:var(--hb-text);">{{ staff.address }}</div>
+        </div>
+        {% if request.user.is_admin %}
+        <div class="mt-3">
+          <a href="{% url 'staff_edit' staff.pk %}" class="btn-hb-primary w-100 justify-content-center">
+            <i class="fas fa-pen"></i> Edit Profile
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-body pb-0 pt-3 px-3">
+        <div class="nav-tabs-hb">
+          <button class="nav-tab-btn active" onclick="switchTab('quals', this)">
+            <i class="fas fa-graduation-cap me-1"></i> Qualifications ({{ qualifications|length }})
+          </button>
+          <button class="nav-tab-btn" onclick="switchTab('subjects', this)">
+            <i class="fas fa-book me-1"></i> Subjects ({{ subject_assignments|length }})
+          </button>
+          <button class="nav-tab-btn" onclick="switchTab('leaves', this)">
+            <i class="fas fa-calendar-times me-1"></i> Leave ({{ leave_requests|length }})
+          </button>
+        </div>
+      </div>
+
+      <!-- Qualifications -->
+      <div id="tab-quals" class="tab-panel active px-3 pb-3">
+        {% for q in qualifications %}
+        <div class="qual-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-weight:700;font-size:14px;">{{ q.degree }}</div>
+              <div style="color:var(--hb-text-muted);font-size:13px;margin-top:3px;">
+                <i class="fas fa-university me-1"></i>{{ q.institution }}
+              </div>
+              <div style="color:var(--hb-text-muted);font-size:12px;margin-top:3px;">
+                <i class="fas fa-calendar me-1"></i>{{ q.year_obtained }}
+              </div>
+            </div>
+            {% if q.certificate %}
+            <a href="{{ q.certificate.url }}" target="_blank" class="btn btn-sm btn-outline-primary" style="border-radius:8px;" title="View Certificate">
+              <i class="fas fa-paperclip me-1"></i>View
+            </a>
+            {% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-4" style="color:var(--hb-text-muted);">
+          <i class="fas fa-graduation-cap fa-2x mb-2 d-block opacity-25"></i>
+          No qualifications recorded.
+          {% if request.user.is_admin %}
+          <br><a href="{% url 'add_qualification' staff.pk %}" class="btn-hb-primary mt-2 d-inline-flex"><i class="fas fa-plus me-1"></i> Add</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Subject Assignments -->
+      <div id="tab-subjects" class="tab-panel">
+        <table class="hb-table">
+          <thead><tr><th>Subject</th><th>Class</th><th>Term</th></tr></thead>
+          <tbody>
+            {% for a in subject_assignments %}
+            <tr>
+              <td style="font-weight:600;">{{ a.subject }}</td>
+              <td>{{ a.class_level }}</td>
+              <td style="font-size:12px;color:var(--hb-text-muted);">{{ a.term }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center py-4" style="color:var(--hb-text-muted);">
+              <i class="fas fa-book fa-2x mb-2 d-block opacity-25"></i>No subject assignments.
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Leave Requests -->
+      <div id="tab-leaves" class="tab-panel">
+        <div class="px-3 pt-3 pb-2 d-flex justify-content-end">
+          {% if request.user.is_teacher or request.user.is_admin %}
+          <a href="{% url 'leave_request_create' %}" class="btn-hb-primary" style="font-size:12px;padding:6px 14px;">
+            <i class="fas fa-plus me-1"></i> Apply Leave
+          </a>
+          {% endif %}
+        </div>
+        <table class="hb-table">
+          <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th>{% if request.user.is_admin %}<th>Review</th>{% endif %}</tr></thead>
+          <tbody>
+            {% for lr in leave_requests %}
+            <tr>
+              <td style="font-weight:600;">{{ lr.get_leave_type_display }}</td>
+              <td>{{ lr.start_date|date:"d M Y" }}</td>
+              <td>{{ lr.end_date|date:"d M Y" }}</td>
+              <td>{{ lr.duration_days }}</td>
+              <td><span class="badge-hb {% if lr.status == 'approved' %}badge-active{% elif lr.status == 'rejected' %}badge-inactive{% else %}badge-pending{% endif %}">{{ lr.get_status_display }}</span></td>
+              {% if request.user.is_admin %}
+              <td>
+                {% if lr.status == 'pending' %}
+                <a href="{% url 'leave_request_review' lr.pk %}" class="btn btn-sm btn-outline-secondary" style="border-radius:7px;font-size:11px;">Review</a>
+                {% else %}—{% endif %}
+              </td>
+              {% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center py-4" style="color:var(--hb-text-muted);">No leave requests.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+{% endblock %}

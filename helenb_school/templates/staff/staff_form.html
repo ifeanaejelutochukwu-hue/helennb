@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block breadcrumb %}&nbsp;/&nbsp;<a href="{% url 'staff_list' %}">Staff</a>&nbsp;/&nbsp;{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-wizard-header {
+  background: linear-gradient(135deg, var(--hb-navy-dark), var(--hb-navy));
+  border-radius: 14px; padding: 22px 28px; margin-bottom: 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 6px 24px rgba(26,35,126,0.18);
+}
+.section-block { background: white; border-radius: 14px; border: 1px solid var(--hb-grey); padding: 24px 28px; margin-bottom: 20px; box-shadow: var(--shadow-xs); }
+.section-block-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--hb-navy); border-bottom: 2px solid var(--hb-yellow); padding-bottom: 10px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+.section-block-title i { color: var(--hb-red); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-wizard-header">
+  <div>
+    <div style="font-size:20px;font-weight:800;color:white;">{{ title }}</div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:3px;">Fields marked * are required</div>
+  </div>
+  <a href="{% url 'staff_list' %}" style="color:rgba(255,255,255,0.65);font-size:13px;font-weight:600;">
+    <i class="fas fa-times me-1"></i> Cancel
+  </a>
+</div>
+
+{% if form.errors %}
+<div class="alert alert-danger mb-3"><i class="fas fa-exclamation-circle"></i> Please fix the errors below.</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  <!-- Personal Information -->
+  <div class="section-block">
+    <div class="section-block-title"><i class="fas fa-user"></i> Personal Information</div>
+    <div class="row g-3">
+      <div class="col-md-4"><label class="form-label">First Name *</label>{{ form.first_name }}</div>
+      <div class="col-md-4"><label class="form-label">Middle Name</label>{{ form.middle_name }}</div>
+      <div class="col-md-4"><label class="form-label">Last Name *</label>{{ form.last_name }}</div>
+      <div class="col-md-3"><label class="form-label">Gender *</label>{{ form.gender }}</div>
+      <div class="col-md-3"><label class="form-label">Date of Birth *</label>{{ form.date_of_birth }}</div>
+      <div class="col-md-3"><label class="form-label">Phone *</label>{{ form.phone }}</div>
+      <div class="col-md-3"><label class="form-label">Email *</label>{{ form.email }}</div>
+      <div class="col-md-8"><label class="form-label">Address *</label>{{ form.address }}</div>
+      <div class="col-md-4"><label class="form-label">Photo</label>{{ form.photo }}<div style="font-size:11px;color:var(--hb-text-muted);margin-top:4px;">JPG or PNG, max 2MB</div></div>
+    </div>
+  </div>
+
+  <!-- Employment Details -->
+  <div class="section-block">
+    <div class="section-block-title"><i class="fas fa-briefcase"></i> Employment Details</div>
+    <div class="row g-3">
+      <div class="col-md-4"><label class="form-label">Role *</label>{{ form.role }}</div>
+      <div class="col-md-4"><label class="form-label">Department</label>{{ form.department }}</div>
+      <div class="col-md-4"><label class="form-label">Date Employed *</label>{{ form.date_of_employment }}</div>
+      <div class="col-md-4"><label class="form-label">Monthly Salary (₦)</label>{{ form.salary }}</div>
+      <div class="col-md-4"><label class="form-label">Bank Name</label>{{ form.bank_name }}</div>
+      <div class="col-md-4"><label class="form-label">Account Number</label>{{ form.account_number }}</div>
+      <div class="col-md-4"><label class="form-label">Status</label>{{ form.status }}</div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-3 align-items-center">
+    <button type="submit" class="btn-hb-primary" style="padding:12px 28px;font-size:14px;">
+      <i class="fas fa-save"></i> Save Staff Record
+    </button>
+    <a href="{% url 'staff_list' %}" class="btn btn-outline-secondary rounded-3 px-4">
+      <i class="fas fa-times me-1"></i> Cancel
+    </a>
+  </div>
+</form>
+{% endblock %}

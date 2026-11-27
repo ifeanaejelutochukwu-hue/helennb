@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Record Payment{% endblock %}
+{% block page_title %}Record Payment{% endblock %}
+{% block breadcrumb %}&nbsp;/&nbsp;<a href="{% url 'invoice_list' %}">Invoices</a>&nbsp;/&nbsp;Record Payment{% endblock %}
+
+{% block extra_css %}
+<style>
+.payment-banner {
+  background: linear-gradient(135deg, #1b5e20, #2e7d32, #43a047);
+  border-radius: 14px; padding: 20px 26px; margin-bottom: 24px;
+  display: flex; align-items: center; gap: 16px;
+  box-shadow: 0 6px 24px rgba(46,125,50,0.22);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{% if invoice %}
+<div class="payment-banner">
+  <div style="width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:20px;color:white;flex-shrink:0;">
+    <i class="fas fa-file-invoice"></i>
+  </div>
+  <div>
+    <div style="font-size:14px;font-weight:800;color:white;">Recording payment for {{ invoice.student.get_full_name }}</div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.75);margin-top:3px;">
+      Invoice <strong>#{{ invoice.invoice_number }}</strong>
+      &nbsp;&bull;&nbsp; Balance: <strong style="color:#a5d6a7;">₦{{ invoice.balance|floatformat:2 }}</strong>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-navy-header">
+        <h5 class="mb-0 fw-700"><i class="fas fa-money-bill-wave me-2"></i> Payment Details</h5>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Invoice *</label>
+              {{ form.invoice }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Amount (₦) *</label>
+              {{ form.amount }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Payment Method *</label>
+              {{ form.payment_method }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Payment Date *</label>
+              {{ form.payment_date }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Reference / Transaction ID</label>
+              {{ form.reference }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              {{ form.notes }}
+            </div>
+          </div>
+          <hr>
+          <div class="d-flex gap-3 align-items-center">
+            <button type="submit" class="btn-hb-primary" style="padding:12px 28px;font-size:14px;">
+              <i class="fas fa-save me-1"></i> Record Payment
+            </button>
+            <a href="{% url 'invoice_list' %}" class="btn btn-outline-secondary rounded-3 px-4">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

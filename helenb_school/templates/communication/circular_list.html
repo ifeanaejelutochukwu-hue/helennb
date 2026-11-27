@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Circulars{% endblock %}
+{% block page_title %}Circular Letters{% endblock %}
+{% block breadcrumb %} / Communication / Circulars{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-title"><i class="fas fa-envelope-open-text"></i> Circular Letters</div>
+  {% if request.user.is_admin %}
+  <a href="{% url 'circular_create' %}" class="btn-hb-primary"><i class="fas fa-plus"></i> Issue Circular</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="hb-table">
+      <thead>
+        <tr>
+          <th>Reference #</th>
+          <th>Subject</th>
+          <th>Date Issued</th>
+          <th>Target Classes</th>
+          <th>Attachment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for circ in circulars %}
+        <tr>
+          <td><code>{{ circ.reference_number }}</code></td>
+          <td class="fw-bold">{{ circ.subject }}</td>
+          <td>{{ circ.date_issued|date:"d M Y" }}</td>
+          <td>
+            {% for cls in circ.target_classes.all %}
+            <span class="badge-hb badge-primary me-1">{{ cls.name }}</span>
+            {% empty %}
+            <span class="text-muted">All classes</span>
+            {% endfor %}
+          </td>
+          <td>
+            {% if circ.attachment %}
+            <a href="{{ circ.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fas fa-paperclip"></i></a>
+            {% else %}
+            <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">
+          <i class="fas fa-envelope-open-text fa-2x mb-2 opacity-25"></i>
+          <p>No circulars issued yet.</p>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

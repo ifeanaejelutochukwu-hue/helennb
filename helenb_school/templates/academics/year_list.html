@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Academic Years{% endblock %}
+{% block page_title %}Academic Years{% endblock %}
+{% block breadcrumb %}&nbsp;/&nbsp;Academics&nbsp;/&nbsp;Years{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-title"><i class="fas fa-graduation-cap"></i> Academic Years</div>
+  {% if request.user.is_admin %}
+  <a href="{% url 'academic_year_create' %}" class="btn-hb-primary"><i class="fas fa-plus"></i> New Year</a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  {% for year in years %}
+  <div class="col-md-4">
+    <div class="card h-100" style="{% if year.is_current %}border-color:var(--hb-navy);{% endif %}">
+      {% if year.is_current %}
+      <div style="background:linear-gradient(135deg,var(--hb-navy-dark),var(--hb-navy));padding:6px 20px;text-align:center;font-size:11px;font-weight:700;color:var(--hb-yellow);text-transform:uppercase;letter-spacing:1px;">
+        <i class="fas fa-circle me-1" style="font-size:8px;"></i> Current Academic Year
+      </div>
+      {% endif %}
+      <div class="card-body">
+        <div style="font-size:24px;font-weight:800;color:var(--hb-navy);margin-bottom:12px;">{{ year.name }}</div>
+        <div class="row g-2">
+          <div class="col-6">
+            <div style="background:var(--hb-grey-light);border-radius:8px;padding:10px;border:1px solid var(--hb-grey);">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.7px;color:var(--hb-text-muted);font-weight:700;">Start</div>
+              <div style="font-weight:600;font-size:13px;margin-top:2px;">{{ year.start_date|date:"d M Y" }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div style="background:var(--hb-grey-light);border-radius:8px;padding:10px;border:1px solid var(--hb-grey);">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.7px;color:var(--hb-text-muted);font-weight:700;">End</div>
+              <div style="font-weight:600;font-size:13px;margin-top:2px;">{{ year.end_date|date:"d M Y" }}</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:var(--hb-text-muted);">
+          <i class="fas fa-list me-1"></i>{{ year.terms.count }} term{{ year.terms.count|pluralize }}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="card"><div class="card-body text-center py-5" style="color:var(--hb-text-muted);">
+      <i class="fas fa-graduation-cap fa-3x mb-3 d-block opacity-25"></i>
+      No academic years configured.
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

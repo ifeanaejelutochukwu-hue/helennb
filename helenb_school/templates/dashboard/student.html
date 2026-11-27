@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+{% block breadcrumb %}{% endblock %}
+
+{% block extra_css %}
+<style>
+.welcome{background:var(--navy-dark);border-radius:14px;padding:26px 30px;margin-bottom:24px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;}
+.welcome::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--yellow),var(--red));}
+.w-eye{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,215,0,.7);display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.w-eye::before{content:'';width:16px;height:1.5px;background:rgba(255,215,0,.6);border-radius:2px;}
+.w-name{font-size:20px;font-weight:700;color:#fff;letter-spacing:-.4px;margin-bottom:4px;}
+.w-meta{font-size:12.5px;color:rgba(255,255,255,.38);display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.w-av{width:60px;height:60px;border-radius:50%;background:rgba(255,215,0,.15);border:2px solid rgba(255,215,0,.2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--yellow);flex-shrink:0;}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+.sc{background:#fff;border-radius:12px;box-shadow:var(--shadow-sm);overflow:hidden;}
+.sc-head{padding:13px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gray-50);}
+.sc-title{font-size:13px;font-weight:600;color:var(--gray-900);display:flex;align-items:center;gap:7px;}
+.sc-title i{color:var(--navy);font-size:12.5px;}
+.sc-body{padding:0;}
+.gr-chip{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
+.gc-a{background:var(--success-50);color:var(--success);}
+.gc-b{background:var(--info-50);color:var(--info);}
+.gc-c{background:var(--warning-50);color:var(--warning);}
+.gc-f{background:var(--danger-50);color:var(--danger);}
+.empty{text-align:center;padding:40px 0;color:var(--gray-300);}
+.empty i{font-size:28px;display:block;margin-bottom:10px;}
+.empty span{font-size:13px;display:block;}
+@media(max-width:900px){.stat-grid{grid-template-columns:1fr 1fr}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome">
+  <div style="position:relative;z-index:1;">
+    <div class="w-eye">Student Portal</div>
+    {% if student %}
+    <div class="w-name">{{ student.get_full_name }}</div>
+    <div class="w-meta">
+      <span><i class="fas fa-chalkboard me-1"></i>{{ student.current_class|default:"No class" }}</span>
+      <span><i class="fas fa-id-badge me-1"></i>{{ student.admission_number }}</span>
+      {% if current_term %}<span><i class="fas fa-bookmark me-1"></i>{{ current_term }}</span>{% endif %}
+    </div>
+    {% else %}
+    <div class="w-name">Welcome, {{ request.user.first_name|default:request.user.username }}.</div>
+    {% endif %}
+  </div>
+  <div class="w-av" style="position:relative;z-index:1;">
+    {% if student %}{{ student.first_name|first|upper }}{{ student.last_name|first|upper }}
+    {% else %}{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}{% endif %}
+  </div>
+</div>
+
+{% if not student %}
+<div class="alert alert-warning">
+  <i class="fas fa-exclamation-triangle" style="flex-shrink:0;"></i>
+  <span>Student profile not linked to your account. Please contact the school administrator.</span>
+</div>
+{% else %}
+
+<div class="stat-grid">
+  <div class="stat-card primary">
+    <div class="stat-icon primary"><i class="fas fa-star"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Subjects Graded</div>
+      <div class="stat-value">{{ grades|length }}</div>
+    </div>
+  </div>
+  <div class="stat-card success">
+    <div class="stat-icon success"><i class="fas fa-clipboard-check"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Attendance</div>
+      <div class="stat-value">{{ attendance_stats.percentage|default:"0" }}%</div>
+    </div>
+  </div>
+  <div class="stat-card warning">
+    <div class="stat-icon warning"><i class="fas fa-calendar-day"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Days Present</div>
+      <div class="stat-value">{{ attendance_stats.present|default:"0" }}/{{ attendance_stats.total|default:"0" }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="sc">
+  <div class="sc-head">
+    <div class="sc-title"><i class="fas fa-chart-bar"></i> Current Term Results — {{ current_term }}</div>
+    {% if student and current_term %}
+    <a href="{% url 'student_result_sheet' student.pk current_term.pk %}" class="btn-hb-danger" style="font-size:12px;padding:5px 12px;">
+      <i class="fas fa-file-pdf"></i> Download PDF
+    </a>
+    {% endif %}
+  </div>
+  <div class="sc-body">
+    {% if grades %}
+    <table class="hb-table">
+      <thead>
+        <tr>
+          <th style="padding-left:18px;">Subject</th>
+          <th>CA 1</th><th>CA 2</th><th>Exam</th><th>Total</th><th>Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for g in grades %}
+        <tr>
+          <td style="font-weight:500;padding-left:18px;">{{ g.subject }}</td>
+          <td>{{ g.ca1 }}</td>
+          <td>{{ g.ca2 }}</td>
+          <td>{{ g.exam }}</td>
+          <td style="font-weight:700;">{{ g.total }}</td>
+          <td>
+            <span class="gr-chip gc-{% if g.grade_letter == 'A' %}a{% elif g.grade_letter == 'B' %}b{% elif g.grade_letter in 'CD' %}c{% else %}f{% endif %}">
+              {{ g.grade_letter }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+      <i class="fas fa-chart-bar"></i>
+      <span>No grades entered for this term yet.</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

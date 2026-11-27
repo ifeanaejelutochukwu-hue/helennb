@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}{{ form_title|default:"Assignment Form" }}{% endblock %}
+{% block page_title %}{{ form_title|default:"Assignment Form" }}{% endblock %}
+{% block breadcrumb %} / <a href="{% url 'assignment_list' %}">Assignments</a> / {{ form_title|default:"Form" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="card">
+        <div class="card-header card-navy-header">
+          <div class="card-header-title"><i class="fas fa-tasks"></i> {{ form_title|default:"Assignment Form" }}</div>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+            {{ form.title }}
+            {% if form.title.errors %}
+            <div class="text-danger small mt-1">{{ form.title.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+              {{ form.subject }}
+              {% if form.subject.errors %}
+              <div class="text-danger small mt-1">{{ form.subject.errors.as_text }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Class Level <span class="text-danger">*</span></label>
+              {{ form.class_level }}
+              {% if form.class_level.errors %}
+              <div class="text-danger small mt-1">{{ form.class_level.errors.as_text }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Term <span class="text-danger">*</span></label>
+              {{ form.term }}
+              {% if form.term.errors %}
+              <div class="text-danger small mt-1">{{ form.term.errors.as_text }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Due Date <span class="text-danger">*</span></label>
+              {{ form.due_date }}
+              {% if form.due_date.errors %}
+              <div class="text-danger small mt-1">{{ form.due_date.errors.as_text }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Max Score</label>
+              {{ form.max_score }}
+              {% if form.max_score.errors %}
+              <div class="text-danger small mt-1">{{ form.max_score.errors.as_text }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+            <div class="text-danger small mt-1">{{ form.description.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Attachment</label>
+            {{ form.attachment }}
+            <div class="form-text">Optional: attach a document or worksheet (PDF, DOC, JPG)</div>
+            {% if form.attachment.errors %}
+            <div class="text-danger small mt-1">{{ form.attachment.errors.as_text }}</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card-footer d-flex gap-2 justify-content-end" style="background:var(--hb-grey-light);">
+          <a href="{% url 'assignment_list' %}" class="btn btn-outline-secondary"><i class="fas fa-times me-1"></i> Cancel</a>
+          <button type="submit" class="btn-hb-primary"><i class="fas fa-save me-1"></i> Save Assignment</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

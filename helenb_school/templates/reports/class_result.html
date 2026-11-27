@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Class Results{% endblock %}
+{% block page_title %}{{ class_level }} — Results{% endblock %}
+{% block breadcrumb %} / <a href="{% url 'reports_home' %}">Reports</a> / {{ class_level }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header-title"><i class="fas fa-trophy"></i> {{ class_level }} Results</div>
+    <div class="page-header-subtitle">{{ term }}</div>
+  </div>
+  <a href="{% url 'reports_home' %}" class="btn btn-outline-secondary rounded-hb"><i class="fas fa-arrow-left me-1"></i> Back to Reports</a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="hb-table">
+      <thead>
+        <tr>
+          <th>Position</th>
+          <th>Student Name</th>
+          <th>Admission No</th>
+          <th>Subjects</th>
+          <th>Total Score</th>
+          <th>Average</th>
+          <th>Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in student_summaries %}
+        <tr>
+          <td>
+            {% if s.position == 1 %}
+            <span style="font-size:18px;">🥇</span>
+            {% elif s.position == 2 %}
+            <span style="font-size:18px;">🥈</span>
+            {% elif s.position == 3 %}
+            <span style="font-size:18px;">🥉</span>
+            {% else %}
+            <strong>{{ s.position }}</strong>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'student_detail' s.student.pk %}" class="fw-bold">{{ s.student.get_full_name }}</a>
+          </td>
+          <td><code>{{ s.student.admission_number }}</code></td>
+          <td>{{ s.grades|length }}</td>
+          <td class="fw-bold">{{ s.average|floatformat:1 }}</td>
+          <td>
+            <span class="grade-{{ s.grade|lower }}" style="font-size:16px;">{{ s.grade }}</span>
+          </td>
+          <td>
+            <a href="{% url 'student_result_sheet' s.student.pk term.pk %}" class="btn btn-sm btn-outline-danger" title="PDF Result">
+              <i class="fas fa-file-pdf"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No results found for this class and term.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

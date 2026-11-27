@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Add Qualification{% endblock %}
+{% block page_title %}Add Qualification{% endblock %}
+{% block breadcrumb %} / <a href="{% url 'staff_list' %}">Staff</a> / <a href="{% url 'staff_detail' staff.pk %}">{{ staff.get_full_name }}</a> / Add Qualification{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="card">
+        <div class="card-header card-navy-header">
+          <div class="card-header-title"><i class="fas fa-graduation-cap"></i> Add Qualification</div>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-info mb-3" style="font-size:13px;">
+            <i class="fas fa-info-circle me-2"></i>
+            Adding qualification for <strong>{{ staff.get_full_name }}</strong>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Degree / Certificate <span class="text-danger">*</span></label>
+            {{ form.degree }}
+            {% if form.degree.errors %}
+            <div class="text-danger small mt-1">{{ form.degree.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Institution <span class="text-danger">*</span></label>
+            {{ form.institution }}
+            {% if form.institution.errors %}
+            <div class="text-danger small mt-1">{{ form.institution.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Year Obtained <span class="text-danger">*</span></label>
+            {{ form.year_obtained }}
+            {% if form.year_obtained.errors %}
+            <div class="text-danger small mt-1">{{ form.year_obtained.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Certificate Upload</label>
+            {{ form.certificate }}
+            <div class="form-text">Accepted: PDF, JPG, PNG (max 5MB)</div>
+            {% if form.certificate.errors %}
+            <div class="text-danger small mt-1">{{ form.certificate.errors.as_text }}</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card-footer d-flex gap-2 justify-content-end" style="background:var(--hb-grey-light);">
+          <a href="{% url 'staff_detail' staff.pk %}" class="btn btn-outline-secondary"><i class="fas fa-times me-1"></i> Cancel</a>
+          <button type="submit" class="btn-hb-primary"><i class="fas fa-save me-1"></i> Save Qualification</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}User Accounts{% endblock %}
+{% block page_title %}User Accounts{% endblock %}
+{% block breadcrumb %} / System / Users{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-title"><i class="fas fa-user-cog"></i> User Accounts</div>
+  <a href="{% url 'user_create' %}" class="btn-hb-primary"><i class="fas fa-plus"></i> Create User</a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="hb-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Username</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Active</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td class="fw-bold"><code>{{ user.username }}</code></td>
+          <td>{{ user.get_full_name|default:"—" }}</td>
+          <td>{{ user.email|default:"—" }}</td>
+          <td><span class="badge-hb badge-primary">{{ user.get_role_display }}</span></td>
+          <td>
+            {% if user.is_active %}
+            <span class="badge-hb badge-active"><i class="fas fa-check"></i> Active</span>
+            {% else %}
+            <span class="badge-hb badge-inactive"><i class="fas fa-times"></i> Inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" action="{% url 'user_toggle_active' user.pk %}" style="display:inline;">
+              {% csrf_token %}
+              {% if user.is_active %}
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Deactivate"
+                      onclick="return confirm('Deactivate this user?')">
+                <i class="fas fa-ban"></i>
+              </button>
+              {% else %}
+              <button type="submit" class="btn btn-sm btn-outline-success" title="Activate">
+                <i class="fas fa-check"></i>
+              </button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

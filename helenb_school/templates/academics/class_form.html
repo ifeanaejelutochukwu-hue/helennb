@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ form_title|default:"Class Form" }}{% endblock %}
+{% block page_title %}{{ form_title|default:"Class Form" }}{% endblock %}
+{% block breadcrumb %} / <a href="{% url 'class_list' %}">Classes</a> / {{ form_title|default:"Form" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <form method="post">
+      {% csrf_token %}
+      <div class="card">
+        <div class="card-header card-navy-header">
+          <div class="card-header-title"><i class="fas fa-chalkboard"></i> {{ form_title|default:"Class Form" }}</div>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Class Name <span class="text-danger">*</span></label>
+            {{ form.name }}
+            <div class="form-text">e.g. Primary 1, JSS 2, Nursery 1</div>
+            {% if form.name.errors %}
+            <div class="text-danger small mt-1">{{ form.name.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Section <span class="text-danger">*</span></label>
+            {{ form.section }}
+            {% if form.section.errors %}
+            <div class="text-danger small mt-1">{{ form.section.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Order</label>
+            {{ form.order }}
+            <div class="form-text">Used for sorting. Lower numbers appear first.</div>
+            {% if form.order.errors %}
+            <div class="text-danger small mt-1">{{ form.order.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Class Teacher</label>
+            {{ form.class_teacher }}
+            {% if form.class_teacher.errors %}
+            <div class="text-danger small mt-1">{{ form.class_teacher.errors.as_text }}</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card-footer d-flex gap-2 justify-content-end" style="background:var(--hb-grey-light);">
+          <a href="{% url 'class_list' %}" class="btn btn-outline-secondary"><i class="fas fa-times me-1"></i> Cancel</a>
+          <button type="submit" class="btn-hb-primary"><i class="fas fa-save me-1"></i> Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

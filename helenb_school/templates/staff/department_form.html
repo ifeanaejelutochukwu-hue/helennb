@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ form_title|default:"Department Form" }}{% endblock %}
+{% block page_title %}{{ form_title|default:"Department Form" }}{% endblock %}
+{% block breadcrumb %} / <a href="{% url 'department_list' %}">Departments</a> / {{ form_title|default:"Form" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <form method="post">
+      {% csrf_token %}
+      <div class="card">
+        <div class="card-header card-navy-header">
+          <div class="card-header-title"><i class="fas fa-sitemap"></i> {{ form_title|default:"Department Form" }}</div>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Department Name <span class="text-danger">*</span></label>
+            {{ form.name }}
+            {% if form.name.errors %}
+            <div class="text-danger small mt-1">{{ form.name.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Head of Department</label>
+            {{ form.head }}
+            {% if form.head.errors %}
+            <div class="text-danger small mt-1">{{ form.head.errors.as_text }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+            <div class="text-danger small mt-1">{{ form.description.errors.as_text }}</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card-footer d-flex gap-2 justify-content-end" style="background:var(--hb-grey-light);">
+          <a href="{% url 'department_list' %}" class="btn btn-outline-secondary"><i class="fas fa-times me-1"></i> Cancel</a>
+          <button type="submit" class="btn-hb-primary"><i class="fas fa-save me-1"></i> Save Department</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

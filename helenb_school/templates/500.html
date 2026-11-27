@@ -1,0 +1,115 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Server Error | Helen B Private School</title>
+  <link rel="icon" type="image/png" href="{% static 'img/logo.png' %}">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: linear-gradient(135deg, #1a0000 0%, #3d0000 45%, #7f0000 100%);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px; -webkit-font-smoothing: antialiased; overflow: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; top: -80px; right: -80px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(255,215,0,0.06), transparent 65%);
+      border-radius: 50%; pointer-events: none;
+    }
+    body::after {
+      content: '';
+      position: fixed; bottom: -60px; left: -60px;
+      width: 340px; height: 340px;
+      background: radial-gradient(circle, rgba(26,35,126,0.12), transparent 65%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .container {
+      max-width: 560px; width: 100%;
+      text-align: center; position: relative; z-index: 1;
+      animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .logo { width: 72px; height: 72px; object-fit: contain; margin-bottom: 20px;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,0.4)); }
+    .icon-ring {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; font-size: 32px; color: rgba(255,150,150,0.8);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(204,0,0,0.2); }
+      50%       { box-shadow: 0 0 0 14px rgba(204,0,0,0); }
+    }
+    .code {
+      font-size: 100px; font-weight: 800; color: transparent;
+      background: linear-gradient(135deg, #ff6e6e, #ff1744);
+      -webkit-background-clip: text; background-clip: text;
+      line-height: 1; letter-spacing: -4px; margin-bottom: 8px;
+    }
+    .title { font-size: 26px; font-weight: 800; color: white; margin-bottom: 12px; letter-spacing: -0.4px; }
+    .message { font-size: 15px; color: rgba(255,255,255,0.65); line-height: 1.7; margin-bottom: 36px; }
+    .detail-box {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 16px 20px; margin-bottom: 28px; text-align: left;
+      font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.6;
+    }
+    .detail-box strong { color: rgba(255,255,255,0.8); }
+    .actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-home {
+      background: linear-gradient(135deg, #CC0000, #d32f2f);
+      color: white; padding: 13px 30px; border-radius: 10px;
+      font-weight: 700; font-size: 14px; text-decoration: none;
+      transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 6px 20px rgba(204,0,0,0.35);
+    }
+    .btn-home:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(204,0,0,0.45); }
+    .btn-back {
+      background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.2);
+      color: white; padding: 13px 30px; border-radius: 10px;
+      font-weight: 600; font-size: 14px; text-decoration: none;
+      transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-back:hover { background: rgba(255,255,255,0.14); transform: translateY(-2px); }
+    .footer-note { margin-top: 48px; font-size: 12px; color: rgba(255,255,255,0.25); }
+    .footer-note a { color: rgba(255,215,0,0.5); text-decoration: none; }
+    .footer-note a:hover { color: #FFD700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="{% static 'img/logo.png' %}" alt="Helen B Logo" class="logo">
+    <div class="icon-ring"><i class="fas fa-server"></i></div>
+    <div class="code">500</div>
+    <div class="title">Internal Server Error</div>
+    <p class="message">
+      Something went wrong on our end. Our team has been notified and is working to fix it.
+      Please try again in a moment.
+    </p>
+    <div class="detail-box">
+      <strong><i class="fas fa-info-circle me-1"></i> What you can do:</strong><br>
+      &bull; Refresh the page and try again<br>
+      &bull; Go back to the homepage and navigate from there<br>
+      &bull; Contact the school administrator if this persists
+    </div>
+    <div class="actions">
+      <a href="/" class="btn-home"><i class="fas fa-home"></i> Back to Home</a>
+      <a href="javascript:location.reload()" class="btn-back"><i class="fas fa-redo"></i> Try Again</a>
+    </div>
+    <div class="footer-note">
+      Helen B Private School &mdash; <em>God's Chosen Vessel</em>
+      &nbsp;&bull;&nbsp; <a href="/accounts/login/">Portal Login</a>
+    </div>
+  </div>
+</body>
+</html>

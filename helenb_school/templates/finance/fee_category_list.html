@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Fee Categories{% endblock %}
+{% block page_title %}Fee Categories{% endblock %}
+{% block breadcrumb %} / Finance / Fee Categories{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header-title"><i class="fas fa-tags"></i> Fee Categories</div>
+    <div class="page-header-subtitle">Manage school fee categories</div>
+  </div>
+  {% if request.user.is_admin %}
+  <a href="{% url 'fee_category_create' %}" class="btn-hb-primary"><i class="fas fa-plus"></i> Add Category</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-header-title"><i class="fas fa-list"></i> Fee Categories</div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="hb-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Mandatory</th>
+            <th>Description</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for category in categories %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td class="fw-semibold">{{ category.name }}</td>
+            <td>
+              {% if category.is_mandatory %}
+              <span class="badge-hb badge-active"><i class="fas fa-check me-1"></i>Mandatory</span>
+              {% else %}
+              <span class="badge-hb badge-inactive">Optional</span>
+              {% endif %}
+            </td>
+            <td class="text-muted" style="font-size:13px;">{{ category.description|default:"—" }}</td>
+            <td>
+              {% if request.user.is_admin %}
+              <a href="{% url 'fee_category_edit' category.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                <i class="fas fa-edit"></i>
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-5">
+              <i class="fas fa-tags fa-2x mb-2 opacity-25"></i>
+              <p class="mb-0">No fee categories found.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

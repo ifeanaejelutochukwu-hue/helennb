@@ -1,0 +1,31 @@
+{% load widget_tweaks %}
+<!-- Generic form card partial -->
+<div class="card">
+  <div class="card-navy-header">
+    <h5 class="mb-0 text-white fw-700"><i class="fas fa-edit me-2"></i>{{ title }}</h5>
+  </div>
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+          <div class="text-danger mt-1" style="font-size:12px;">{{ field.errors|join:", " }}</div>
+        {% endif %}
+        {% if field.help_text %}
+          <div class="text-muted mt-1" style="font-size:11px;">{{ field.help_text }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <hr>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn-hb-primary"><i class="fas fa-save"></i> Save</button>
+        <a href="{{ cancel_url }}" class="btn btn-outline-secondary rounded-hb">
+          <i class="fas fa-times me-1"></i> Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>

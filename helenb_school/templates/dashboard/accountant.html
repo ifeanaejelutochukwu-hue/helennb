@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Finance Dashboard{% endblock %}
+{% block page_title %}Finance Dashboard{% endblock %}
+{% block breadcrumb %}{% endblock %}
+
+{% block extra_css %}
+<style>
+.welcome{background:var(--navy-dark);border-radius:14px;padding:26px 30px;margin-bottom:24px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;}
+.welcome::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--yellow),var(--red));}
+.w-eye{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,215,0,.7);display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.w-eye::before{content:'';width:16px;height:1.5px;background:rgba(255,215,0,.6);border-radius:2px;}
+.w-name{font-size:20px;font-weight:700;color:#fff;letter-spacing:-.4px;margin-bottom:4px;}
+.w-meta{font-size:12.5px;color:rgba(255,255,255,.38);display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.w-av{width:60px;height:60px;border-radius:50%;background:rgba(255,215,0,.15);border:2px solid rgba(255,215,0,.2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--yellow);flex-shrink:0;}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+/* Progress bar card */
+.prog-card{background:#fff;border-radius:12px;box-shadow:var(--shadow-sm);padding:16px 20px;margin-bottom:16px;}
+.prog-bar{height:8px;border-radius:9999px;background:var(--gray-100);overflow:hidden;margin-top:6px;}
+.prog-fill{height:100%;border-radius:9999px;background:var(--navy);transition:width .8s ease;}
+.dash-grid{display:grid;grid-template-columns:3fr 2fr;gap:14px;}
+.sc{background:#fff;border-radius:12px;box-shadow:var(--shadow-sm);overflow:hidden;height:100%;}
+.sc-head{padding:13px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gray-50);}
+.sc-title{font-size:13px;font-weight:600;color:var(--gray-900);display:flex;align-items:center;gap:7px;}
+.sc-title i{color:var(--navy);font-size:12.5px;}
+.sc-body{padding:14px 18px;}
+.vl{font-size:12px;font-weight:500;color:var(--gray-400);text-decoration:none;display:flex;align-items:center;gap:3px;transition:color .15s;}
+.vl:hover{color:var(--navy);}
+/* Payment rows */
+.pmt-row{padding:9px 0;border-bottom:1px solid var(--gray-50);}
+.pmt-row:last-child{border-bottom:none;}
+.pmt-row .pmt-name{font-size:13.5px;font-weight:500;color:var(--gray-800);margin-bottom:2px;}
+.pmt-row .pmt-meta{font-size:11.5px;color:var(--gray-400);display:flex;gap:8px;}
+.pmt-row .pmt-amt{font-size:14px;font-weight:700;color:var(--success);white-space:nowrap;}
+/* Status rows */
+.sts-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--gray-50);}
+.sts-row:last-child{border-bottom:none;}
+.sts-row .sts-lbl{font-size:13.5px;color:var(--gray-600);}
+.sts-row .sts-val{font-size:16px;font-weight:700;}
+.empty{text-align:center;padding:28px 0;color:var(--gray-300);}
+.empty i{font-size:22px;display:block;margin-bottom:7px;}
+.empty span{font-size:13px;}
+@media(max-width:1100px){.stat-grid{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome">
+  <div style="position:relative;z-index:1;">
+    <div class="w-eye">Finance Portal</div>
+    <div class="w-name">Good day, {{ request.user.first_name|default:request.user.username }}.</div>
+    <div class="w-meta">
+      {% if current_year %}<span><i class="fas fa-calendar-alt me-1"></i>{{ current_year }}</span>{% endif %}
+      {% if current_term %}<span><i class="fas fa-bookmark me-1"></i>{{ current_term }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="w-av" style="position:relative;z-index:1;">{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}</div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card primary">
+    <div class="stat-icon primary"><i class="fas fa-file-invoice-dollar"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Total Invoiced</div>
+      <div class="stat-value" style="font-size:18px;">₦{{ total_invoiced|floatformat:0 }}</div>
+    </div>
+  </div>
+  <div class="stat-card success">
+    <div class="stat-icon success"><i class="fas fa-check-circle"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Collected</div>
+      <div class="stat-value" style="font-size:18px;">₦{{ total_collected|floatformat:0 }}</div>
+    </div>
+  </div>
+  <div class="stat-card danger">
+    <div class="stat-icon danger"><i class="fas fa-exclamation-circle"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Outstanding</div>
+      <div class="stat-value" style="font-size:18px;">₦{{ outstanding|floatformat:0 }}</div>
+    </div>
+  </div>
+  <div class="stat-card warning">
+    <div class="stat-icon warning"><i class="fas fa-chart-line"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Net Revenue</div>
+      <div class="stat-value" style="font-size:18px;">₦{{ net_revenue|floatformat:0 }}</div>
+    </div>
+  </div>
+</div>
+
+{% if total_invoiced %}
+{% widthratio total_collected total_invoiced 100 as coll_pct %}
+<div class="prog-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+    <span style="font-size:13px;color:var(--gray-500);font-weight:500;">Collection Progress</span>
+    <span style="font-size:14px;font-weight:700;color:var(--gray-900);">{{ coll_pct }}%</span>
+  </div>
+  <div class="prog-bar">
+    <div class="prog-fill" style="width:{{ coll_pct }}%;background:var(--success);"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--gray-400);">
+    <span>₦{{ total_collected|floatformat:0 }} collected</span>
+    <span>₦{{ outstanding|floatformat:0 }} remaining</span>
+  </div>
+</div>
+{% endif %}
+
+<div class="dash-grid">
+  <div class="sc">
+    <div class="sc-head">
+      <div class="sc-title"><i class="fas fa-history"></i> Recent Payments</div>
+      <a href="{% url 'invoice_list' %}" class="vl">View all <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="sc-body" style="padding-top:4px;padding-bottom:4px;">
+      {% for p in recent_payments %}
+      <div class="pmt-row">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div class="pmt-name">{{ p.invoice.student.get_full_name }}</div>
+          <div class="pmt-amt">₦{{ p.amount|floatformat:0 }}</div>
+        </div>
+        <div class="pmt-meta">
+          <code style="font-size:11px;background:var(--gray-100);padding:1px 6px;border-radius:4px;color:var(--navy);">{{ p.receipt_number }}</code>
+          <span>{{ p.get_payment_method_display }}</span>
+          <span>{{ p.payment_date|date:"d M Y" }}</span>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty"><i class="fas fa-money-bill-wave"></i><span>No payments recorded yet.</span></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="sc">
+    <div class="sc-head">
+      <div class="sc-title"><i class="fas fa-chart-pie"></i> Invoice Status</div>
+    </div>
+    <div class="sc-body" style="padding-top:4px;padding-bottom:4px;">
+      <div class="sts-row">
+        <span class="sts-lbl">Paid</span>
+        <span class="sts-val" style="color:var(--success);">{{ by_status.paid }}</span>
+      </div>
+      <div class="sts-row">
+        <span class="sts-lbl">Partial</span>
+        <span class="sts-val" style="color:var(--warning);">{{ by_status.partial }}</span>
+      </div>
+      <div class="sts-row">
+        <span class="sts-lbl">Unpaid</span>
+        <span class="sts-val" style="color:var(--danger);">{{ by_status.unpaid }}</span>
+      </div>
+      <div class="sts-row">
+        <span class="sts-lbl">Overdue</span>
+        <span class="sts-val" style="color:var(--red);">{{ by_status.overdue }}</span>
+      </div>
+    </div>
+    <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:7px;">
+      <a href="{% url 'invoice_create' %}" class="btn-hb-primary" style="justify-content:center;">
+        <i class="fas fa-file-invoice"></i> Create Invoice
+      </a>
+      <a href="{% url 'payment_create' %}" class="btn-hb-yellow" style="justify-content:center;">
+        <i class="fas fa-money-bill-wave"></i> Record Payment
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

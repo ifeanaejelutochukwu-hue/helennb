@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block page_title %}Teacher Dashboard{% endblock %}
+{% block breadcrumb %}{% endblock %}
+
+{% block extra_css %}
+<style>
+.welcome{background:var(--navy-dark);border-radius:14px;padding:26px 30px;margin-bottom:24px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;}
+.welcome::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--yellow),var(--red));}
+.w-eye{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,215,0,.7);display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.w-eye::before{content:'';width:16px;height:1.5px;background:rgba(255,215,0,.6);border-radius:2px;}
+.w-name{font-size:20px;font-weight:700;color:#fff;letter-spacing:-.4px;margin-bottom:4px;}
+.w-meta{font-size:12.5px;color:rgba(255,255,255,.38);display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.w-av{width:60px;height:60px;border-radius:50%;background:rgba(255,215,0,.15);border:2px solid rgba(255,215,0,.2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--yellow);flex-shrink:0;}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.dash-grid{display:grid;grid-template-columns:3fr 2fr;gap:14px;}
+.sc{background:#fff;border-radius:12px;box-shadow:var(--shadow-sm);overflow:hidden;height:100%;}
+.sc-head{padding:13px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gray-50);}
+.sc-title{font-size:13px;font-weight:600;color:var(--gray-900);display:flex;align-items:center;gap:7px;}
+.sc-title i{color:var(--navy);font-size:12.5px;}
+.sc-body{padding:14px 18px;}
+.vl{font-size:12px;font-weight:500;color:var(--gray-400);text-decoration:none;display:flex;align-items:center;gap:3px;transition:color .15s;}
+.vl:hover{color:var(--navy);}
+.sub-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--gray-50);}
+.sub-row:last-child{border-bottom:none;}
+.sub-row h4{font-size:13.5px;font-weight:500;color:var(--gray-800);margin-bottom:2px;}
+.sub-row span{font-size:12px;color:var(--gray-400);}
+.ann-r{padding:9px 0;border-bottom:1px solid var(--gray-50);}
+.ann-r:last-child{border-bottom:none;}
+.ann-r h4{font-size:13px;font-weight:500;color:var(--gray-800);margin-bottom:2px;}
+.ann-r p{font-size:12px;color:var(--gray-400);}
+.empty{text-align:center;padding:32px 0;color:var(--gray-300);}
+.empty i{font-size:22px;display:block;margin-bottom:8px;}
+.empty span{font-size:13px;}
+@media(max-width:1000px){.stat-grid{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome">
+  <div style="position:relative;z-index:1;">
+    <div class="w-eye">Teacher Portal</div>
+    <div class="w-name">Good day, {{ request.user.first_name|default:request.user.username }}.</div>
+    <div class="w-meta">
+      {% if current_term %}<span><i class="fas fa-bookmark me-1"></i>{{ current_term }}</span>{% endif %}
+      <span><i class="fas fa-book me-1"></i>{{ my_subjects|length }} subject{{ my_subjects|length|pluralize }} assigned</span>
+    </div>
+  </div>
+  <div class="w-av" style="position:relative;z-index:1;">{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}</div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon primary"><i class="fas fa-book"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Subjects</div>
+      <div class="stat-value">{{ my_subjects|length }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon warning"><i class="fas fa-chalkboard"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Classes</div>
+      <div class="stat-value">{{ my_classes|length }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon success"><i class="fas fa-clipboard-check"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Attendance Today</div>
+      <div class="stat-value">{{ today_attendance }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon info"><i class="fas fa-tasks"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Open Assignments</div>
+      <div class="stat-value">{{ pending_assignments }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="sc">
+    <div class="sc-head">
+      <div class="sc-title"><i class="fas fa-book-open"></i> My Subjects &amp; Classes</div>
+    </div>
+    <div class="sc-body" style="padding-top:4px;padding-bottom:4px;">
+      {% if my_subjects %}
+        {% for a in my_subjects %}
+        <div class="sub-row">
+          <div>
+            <h4>{{ a.subject }}</h4>
+            <span>{{ a.class_level }}</span>
+          </div>
+          {% if current_term %}
+          <a href="{% url 'grade_entry' a.class_level.pk a.subject.pk current_term.pk %}"
+             class="btn-hb-primary" style="font-size:12px;padding:5px 12px;">
+            <i class="fas fa-pen"></i> Grades
+          </a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="empty"><i class="fas fa-book"></i><span>No subject assignments for current term.</span></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="sc">
+    <div class="sc-head">
+      <div class="sc-title"><i class="fas fa-bullhorn"></i> Announcements</div>
+      <a href="{% url 'announcement_list' %}" class="vl">All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="sc-body" style="padding-top:4px;padding-bottom:4px;">
+      {% for ann in announcements %}
+      <div class="ann-r">
+        <h4>{{ ann.title }}</h4>
+        <p>{{ ann.publish_date|date:"d M Y" }}</p>
+      </div>
+      {% empty %}
+      <div class="empty"><i class="fas fa-bullhorn"></i><span>No announcements.</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

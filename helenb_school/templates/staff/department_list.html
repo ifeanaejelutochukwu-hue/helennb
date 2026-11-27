@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Departments{% endblock %}
+{% block page_title %}Departments{% endblock %}
+{% block breadcrumb %}&nbsp;/&nbsp;<a href="{% url 'staff_list' %}">Staff</a>&nbsp;/&nbsp;Departments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-title"><i class="fas fa-sitemap"></i> Departments</div>
+  {% if request.user.is_admin %}
+  <a href="{% url 'department_create' %}" class="btn-hb-primary"><i class="fas fa-plus"></i> New Department</a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  {% for dept in departments %}
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-start justify-content-between mb-3">
+          <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--hb-navy),var(--hb-navy-light));display:flex;align-items:center;justify-content:center;font-size:20px;color:white;">
+            <i class="fas fa-sitemap"></i>
+          </div>
+          {% if request.user.is_admin %}
+          <a href="{% url 'department_edit' dept.pk %}" class="btn btn-sm btn-outline-secondary" style="border-radius:8px;" title="Edit"><i class="fas fa-pen"></i></a>
+          {% endif %}
+        </div>
+        <div style="font-size:17px;font-weight:700;color:var(--hb-text);">{{ dept.name }}</div>
+        {% if dept.head %}
+        <div style="font-size:13px;color:var(--hb-text-muted);margin-top:4px;">
+          <i class="fas fa-user-tie me-1"></i> Head: {{ dept.head.get_full_name }}
+        </div>
+        {% endif %}
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--hb-grey);display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:12px;color:var(--hb-text-muted);">
+            <i class="fas fa-users me-1"></i>
+            {{ dept.staff.count }} staff member{{ dept.staff.count|pluralize }}
+          </span>
+          <span class="badge-hb badge-active">Active</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body text-center py-5" style="color:var(--hb-text-muted);">
+        <i class="fas fa-sitemap fa-3x mb-3 d-block opacity-25"></i>
+        No departments yet.
+        {% if request.user.is_admin %}
+        <br><a href="{% url 'department_create' %}" class="btn-hb-primary mt-3 d-inline-flex"><i class="fas fa-plus me-1"></i> Create Department</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

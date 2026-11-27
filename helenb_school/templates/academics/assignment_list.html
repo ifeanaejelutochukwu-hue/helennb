@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Assignments{% endblock %}
+{% block page_title %}Assignments{% endblock %}
+{% block breadcrumb %}&nbsp;/&nbsp;Academics&nbsp;/&nbsp;Assignments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header-title"><i class="fas fa-tasks"></i> Assignments</div>
+    <div class="page-header-subtitle">Manage and track all class assignments</div>
+  </div>
+  <a href="{% url 'assignment_create' %}" class="btn-hb-primary"><i class="fas fa-plus"></i> New Assignment</a>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="hb-table">
+      <thead>
+        <tr><th>Title</th><th>Subject</th><th>Class</th><th>Due Date</th><th>Max Score</th><th>Status</th><th>Teacher</th></tr>
+      </thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr>
+          <td style="font-weight:600;max-width:220px;">{{ a.title }}</td>
+          <td>{{ a.subject }}</td>
+          <td><span class="section-pill pill-{{ a.class_level.section }}">{{ a.class_level.name }}</span></td>
+          <td style="font-size:13px;">{{ a.due_date|date:"d M Y" }}</td>
+          <td style="text-align:center;font-weight:700;">{{ a.max_score }}</td>
+          <td>
+            <span class="badge-hb
+              {% if a.status == 'open' %}badge-active
+              {% elif a.status == 'graded' %}badge-primary
+              {% else %}badge-inactive{% endif %}">
+              {{ a.get_status_display }}
+            </span>
+          </td>
+          <td style="font-size:12px;color:var(--hb-text-muted);">{{ a.teacher.get_full_name|truncatechars:20 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-5" style="color:var(--hb-text-muted);">
+          <i class="fas fa-tasks fa-3x mb-3 d-block opacity-25"></i>
+          No assignments yet. <a href="{% url 'assignment_create' %}" style="color:var(--hb-navy);font-weight:600;">Create one now</a>.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

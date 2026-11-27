@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ form_title|default:"Timetable Entry" }}{% endblock %}
+{% block page_title %}{{ form_title|default:"Timetable Entry" }}{% endblock %}
+{% block breadcrumb %} / <a href="{% url 'class_list' %}">Classes</a> / Timetable Entry{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <form method="post">
+      {% csrf_token %}
+      <div class="card">
+        <div class="card-header card-navy-header">
+          <div class="card-header-title"><i class="fas fa-clock"></i> {{ form_title|default:"Timetable Entry" }}</div>
+        </div>
+        <div class="card-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Class Level <span class="text-danger">*</span></label>
+              {{ form.class_level }}
+              {% if form.class_level.errors %}
+              <div class="text-danger small mt-1">{{ form.class_level.errors.as_text }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Term <span class="text-danger">*</span></label>
+              {{ form.term }}
+              {% if form.term.errors %}
+              <div class="text-danger small mt-1">{{ form.term.errors.as_text }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+              {{ form.subject }}
+              {% if form.subject.errors %}
+              <div class="text-danger small mt-1">{{ form.subject.errors.as_text }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Teacher</label>
+              {{ form.teacher }}
+              {% if form.teacher.errors %}
+              <div class="text-danger small mt-1">{{ form.teacher.errors.as_text }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Day <span class="text-danger">*</span></label>
+              {{ form.day }}
+              {% if form.day.errors %}
+              <div class="text-danger small mt-1">{{ form.day.errors.as_text }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Start Time <span class="text-danger">*</span></label>
+              {{ form.start_time }}
+              {% if form.start_time.errors %}
+              <div class="text-danger small mt-1">{{ form.start_time.errors.as_text }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">End Time <span class="text-danger">*</span></label>
+              {{ form.end_time }}
+              {% if form.end_time.errors %}
+              <div class="text-danger small mt-1">{{ form.end_time.errors.as_text }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="card-footer d-flex gap-2 justify-content-end" style="background:var(--hb-grey-light);">
+          <a href="{% url 'class_list' %}" class="btn btn-outline-secondary"><i class="fas fa-times me-1"></i> Cancel</a>
+          <button type="submit" class="btn-hb-primary"><i class="fas fa-save me-1"></i> Save Entry</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

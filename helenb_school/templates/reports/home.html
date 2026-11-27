@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Report Generation Center{% endblock %}
+{% block breadcrumb %} / Reports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-title"><i class="fas fa-file-alt"></i> Report Generation Center</div>
+</div>
+
+<div class="row g-3">
+
+  <!-- Student Result Sheet -->
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-navy-header">
+        <h5 class="mb-0 text-white fw-700"><i class="fas fa-file-pdf me-2"></i> Student Result Sheet</h5>
+      </div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--hb-text-muted);">Generate a single student's PDF report card for any term.</p>
+        <form method="get" action="{% url 'reports_home' %}" id="resultForm">
+          <div class="mb-3">
+            <label class="form-label">Student</label>
+            <select name="result_student" class="form-select" id="studentSelect">
+              <option value="">Select Student...</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Term</label>
+            <select name="result_term" class="form-select" id="termSelect">
+              <option value="">Select Term...</option>
+            </select>
+          </div>
+          <button type="button" class="btn-hb-danger w-100 justify-content-center" id="generateResultBtn" disabled>
+            <i class="fas fa-file-pdf"></i> Generate PDF
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Class Results -->
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-navy-header">
+        <h5 class="mb-0 text-white fw-700"><i class="fas fa-users me-2"></i> Class Results</h5>
+      </div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--hb-text-muted);">View overall class standings with averages and positions.</p>
+        <div class="mb-3">
+          <label class="form-label">Class</label>
+          <select class="form-select" id="classResultSelect">
+            <option value="">Select Class...</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Term</label>
+          <select class="form-select" id="classResultTermSelect">
+            <option value="">Select Term...</option>
+          </select>
+        </div>
+        <button type="button" class="btn-hb-primary w-100 justify-content-center" id="classResultBtn" disabled>
+          <i class="fas fa-table"></i> View Class Results
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance Report -->
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-navy-header">
+        <h5 class="mb-0 text-white fw-700"><i class="fas fa-clipboard-check me-2"></i> Attendance Report</h5>
+      </div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--hb-text-muted);">Generate attendance summary for a class per term.</p>
+        <div class="mb-3">
+          <label class="form-label">Class</label>
+          <select class="form-select" id="attClassSelect">
+            <option value="">Select Class...</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Term</label>
+          <select class="form-select" id="attTermSelect">
+            <option value="">Select Term...</option>
+          </select>
+        </div>
+        <button type="button" class="btn-hb-yellow w-100 justify-content-center" id="attReportBtn" disabled>
+          <i class="fas fa-chart-bar"></i> View Attendance
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Populate selects from API endpoints using Django context
+const classes = [
+  {% for cls in classes %}
+  {value: {{ cls.pk }}, label: "{{ cls.name }} ({{ cls.get_section_display }})"},
+  {% endfor %}
+];
+const terms = [
+  {% for term in terms %}
+  {value: {{ term.pk }}, label: "{{ term }}"},
+  {% endfor %}
+];
+const students = []; // Loaded dynamically
+
+// Populate class selects
+function populateSelect(id, data, placeholder) {
+  const sel = document.getElementById(id);
+  sel.innerHTML = '<option value="">' + placeholder + '</option>';
+  data.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d.value;
+    opt.textContent = d.label;
+    sel.appendChild(opt);
+  });
+}
+
+populateSelect('classResultSelect', classes, 'Select Class...');
+populateSelect('attClassSelect', classes, 'Select Class...');
+
+// Populate term selects
+populateSelect('termSelect', terms, 'Select Term...');
+populateSelect('classResultTermSelect', terms, 'Select Term...');
+populateSelect('attTermSelect', terms, 'Select Term...');
+
+// Enable buttons when both selects have values
+function toggleBtn(btnId, sel1, sel2) {
+  const btn = document.getElementById(btnId);
+  btn.disabled = !(sel1.value && sel2.value);
+}
+
+['studentSelect','termSelect'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => toggleBtn('generateResultBtn', studentSelect, termSelect));
+});
+['classResultSelect','classResultTermSelect'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => toggleBtn('classResultBtn', classResultSelect, classResultTermSelect));
+});
+['attClassSelect','attTermSelect'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => toggleBtn('attReportBtn', attClassSelect, attTermSelect));
+});
+
+// Load students via fetch
+fetch('/students/?format=json')
+  .then(r => r.json())
+  .then(data => {
+    populateSelect('studentSelect', data.map(s => ({value: s.pk, label: s.name})), 'Select Student...');
+  })
+  .catch(() => {
+    // Fallback: just redirect to student list to pick
+    const sel = document.getElementById('studentSelect');
+    sel.innerHTML = '<option value="">Go to Students list to select</option>';
+  });
+
+// Button actions
+document.getElementById('generateResultBtn').addEventListener('click', function() {
+  const s = document.getElementById('studentSelect').value;
+  const t = document.getElementById('termSelect').value;
+  if (s && t) window.open('/reports/result/' + s + '/' + t + '/', '_blank');
+});
+
+document.getElementById('classResultBtn').addEventListener('click', function() {
+  const c = document.getElementById('classResultSelect').value;
+  const t = document.getElementById('classResultTermSelect').value;
+  if (c && t) window.location.href = '/reports/class-result/' + c + '/' + t + '/';
+});
+
+document.getElementById('attReportBtn').addEventListener('click', function() {
+  const c = document.getElementById('attClassSelect').value;
+  const t = document.getElementById('attTermSelect').value;
+  if (c && t) window.location.href = '/reports/attendance/' + c + '/' + t + '/';
+});
+</script>
+{% endblock %}

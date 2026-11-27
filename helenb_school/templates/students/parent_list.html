@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Parents & Guardians{% endblock %}
+{% block page_title %}Parents & Guardians{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-title"><i class="fas fa-users"></i> Parents & Guardians</div>
+  {% if request.user.is_admin %}
+  <a href="{% url 'parent_create' %}" class="btn-hb-primary"><i class="fas fa-plus"></i> Add Parent</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="hb-table">
+      <thead><tr><th>#</th><th>Name</th><th>Relationship</th><th>Phone</th><th>Email</th><th>Children</th><th>Emergency</th></tr></thead>
+      <tbody>
+        {% for parent in parents %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td class="fw-bold">{{ parent.first_name }} {{ parent.last_name }}</td>
+          <td>{{ parent.get_relationship_display }}</td>
+          <td>{{ parent.phone }}</td>
+          <td>{{ parent.email|default:"—" }}</td>
+          <td>
+            {% for child in parent.students.all %}
+            <span class="badge-hb badge-active">{{ child.first_name }}</span>
+            {% endfor %}
+          </td>
+          <td>{% if parent.is_emergency_contact %}<i class="fas fa-check-circle text-success"></i>{% else %}<i class="fas fa-times-circle text-muted"></i>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No parents/guardians found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

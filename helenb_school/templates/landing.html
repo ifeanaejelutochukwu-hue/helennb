@@ -1,0 +1,598 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helen B Private School — Nursery · Primary · Secondary</title>
+  <meta name="description" content="Helen B Private School — a premier Nursery, Primary and Secondary school nurturing God's chosen vessels through academic excellence, strong character and faith.">
+  <link rel="icon" type="image/png" href="{% static 'img/logo.png' %}">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+  <link href="{% static 'css/landing.css' %}?v=2" rel="stylesheet">
+</head>
+<body>
+
+<!-- ════ NAVBAR ════ -->
+<nav class="landing-nav" id="navbar">
+  <a href="{% url 'landing' %}" class="nav-brand">
+    <img src="{% static 'img/logo.png' %}" alt="Helen B">
+    <div class="nav-brand-text">
+      <span class="nav-brand-name">
+        <span class="dark-part">Helen B</span><span class="red-part"> School</span>
+      </span>
+      <span class="nav-brand-motto">God's Chosen Vessel</span>
+    </div>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#programs">Academics</a></li>
+    <li><a href="#features">Why Us</a></li>
+    <li><a href="#news">News</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="{% url 'login' %}" class="nav-login-btn">
+      <i class="fas fa-sign-in-alt"></i> Portal Login
+    </a></li>
+  </ul>
+  <button class="nav-toggle" id="navToggle" aria-label="Menu">
+    <i class="fas fa-bars"></i>
+  </button>
+</nav>
+
+
+<!-- ════ HERO — 50/50 ════ -->
+<section class="hero" id="hero">
+
+  <!-- Left: dark green panel -->
+  <div class="hero-left">
+    <div class="hero-badge">
+      <i class="fas fa-award"></i>&nbsp; Est. Excellence in Education
+    </div>
+
+    <h1>
+      Nurturing<br>
+      <span class="accent">God's Chosen</span><br>
+      Vessels
+    </h1>
+
+    <p class="hero-desc">
+      A premier Nursery, Primary and Secondary school building academic
+      excellence, strong character, and unwavering faith in every student.
+    </p>
+
+    <div class="hero-actions">
+      <a href="{% url 'login' %}" class="hero-cta">
+        <i class="fas fa-sign-in-alt"></i>&nbsp; Access Portal
+      </a>
+      <a href="#about" class="hero-ghost">
+        Learn More &nbsp;<i class="fas fa-arrow-down"></i>
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-number" data-target="{{ total_students|default:'0' }}">0</div>
+        <div class="hero-stat-label">Students</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-number" data-target="{{ total_staff|default:'0' }}">0</div>
+        <div class="hero-stat-label">Staff</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-number" data-target="{{ total_classes|default:'15' }}">0</div>
+        <div class="hero-stat-label">Classes</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-number">3</div>
+        <div class="hero-stat-label">Sections</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: yard photo -->
+  <div class="hero-right">
+    <div class="hero-bg-img" style="background-image:url('{% static "img/yard.png" %}');"></div>
+    <div class="hero-img-overlay"></div>
+    <div class="hero-float-card top-right">
+      <div class="float-card-label">Current Term</div>
+      <div class="float-card-value">{% if current_year %}{{ current_year }}{% else %}2025/26{% endif %}</div>
+      <div class="float-card-sub">
+        <i class="fas fa-circle" style="font-size:7px;"></i>&nbsp;
+        {% if current_term %}{{ current_term.get_name_display }}{% else %}First Term{% endif %}
+      </div>
+    </div>
+    <div class="hero-float-card bottom-left">
+      <div class="float-card-label">Enrolment</div>
+      <div class="float-card-value">{{ total_students|default:'0' }}</div>
+      <div class="float-card-sub">Active students</div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ════ TRUST BAR ════ -->
+<div class="trust-bar">
+  <div class="trust-item">
+    <div class="trust-icon" style="background:#E8EAF6;color:#1A237E;">
+      <i class="fas fa-graduation-cap"></i>
+    </div>
+    <span><strong>Nursery</strong> to <strong>SSS 3</strong></span>
+  </div>
+  <div class="trust-item">
+    <div class="trust-icon" style="background:#dbeafe;color:#1d4ed8;">
+      <i class="fas fa-book-open"></i>
+    </div>
+    <span><strong>24+</strong> Subjects Offered</span>
+  </div>
+  <div class="trust-item">
+    <div class="trust-icon" style="background:#fef3c7;color:#d97706;">
+      <i class="fas fa-users"></i>
+    </div>
+    <span>Qualified &amp; Dedicated <strong>Teachers</strong></span>
+  </div>
+  <div class="trust-item">
+    <div class="trust-icon" style="background:#fee2e2;color:#dc2626;">
+      <i class="fas fa-cross"></i>
+    </div>
+    <span><strong>Faith-Based</strong> Education</span>
+  </div>
+  <div class="trust-item">
+    <div class="trust-icon" style="background:#f3e8ff;color:#9333ea;">
+      <i class="fas fa-laptop"></i>
+    </div>
+    <span>Modern <strong>ICT Facilities</strong></span>
+  </div>
+</div>
+
+
+<!-- ════ ABOUT ════ -->
+<section class="section" id="about">
+  <div class="about-grid">
+
+    <div class="about-text reveal">
+      <div class="overline">About the School</div>
+      <h2>Where Every Child is<br>a Chosen Vessel</h2>
+      <p>
+        Helen B Private School is a distinguished institution serving families from Nursery
+        through Secondary level. We believe every child is uniquely gifted by God and deserves
+        an education that nurtures their full potential — academically, morally, and spiritually.
+      </p>
+      <p>
+        Our holistic approach combines rigorous academics with strong values, producing graduates
+        who excel not just in examinations, but in life.
+      </p>
+      <ul class="about-features">
+        <li><i class="fas fa-check"></i> Highly qualified and dedicated teaching staff</li>
+        <li><i class="fas fa-check"></i> Modern facilities and rich learning resources</li>
+        <li><i class="fas fa-check"></i> Small class sizes for personalised attention</li>
+        <li><i class="fas fa-check"></i> Full curriculum from Nursery to SSS 3</li>
+        <li><i class="fas fa-check"></i> Strong moral and spiritual foundation</li>
+        <li><i class="fas fa-check"></i> Sports, arts, and extracurricular programmes</li>
+      </ul>
+    </div>
+
+    <div class="about-card reveal">
+      <div class="quote">"</div>
+      <p>
+        At Helen B Private School, we do not just teach — we shape destinies.
+        Every child that walks through our doors is a vessel chosen by God for greatness,
+        and it is our sacred duty to help them discover and fulfil that purpose.
+      </p>
+      <div class="author">— School Leadership</div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════ PROGRAMS ════ -->
+<section class="section section-alt" id="programs">
+  <div class="section-title centered reveal">
+    <div class="overline">Academic Programmes</div>
+    <h2>Three Sections, One Vision</h2>
+    <p>Tailored education at every stage of your child's growth journey.</p>
+  </div>
+
+  <div class="programs-grid">
+    <div class="program-card nursery reveal">
+      <div class="program-icon"><i class="fas fa-baby"></i></div>
+      <h3>Nursery</h3>
+      <div class="age-range">Ages 2–5 &nbsp;·&nbsp; Nursery 1 – 3</div>
+      <p>A warm environment where our youngest learners begin through play-based learning and foundational skills.</p>
+      <ul class="program-features">
+        <li><i class="fas fa-check"></i> Play-based learning</li>
+        <li><i class="fas fa-check"></i> Phonics &amp; early literacy</li>
+        <li><i class="fas fa-check"></i> Number work &amp; reasoning</li>
+        <li><i class="fas fa-check"></i> Creative arts &amp; music</li>
+        <li><i class="fas fa-check"></i> Social &amp; emotional development</li>
+      </ul>
+    </div>
+
+    <div class="program-card primary reveal reveal-delay-1">
+      <div class="program-icon"><i class="fas fa-child"></i></div>
+      <h3>Primary</h3>
+      <div class="age-range">Ages 6–11 &nbsp;·&nbsp; Primary 1 – 6</div>
+      <p>Building strong foundations in core subjects, critical thinking, and character development.</p>
+      <ul class="program-features">
+        <li><i class="fas fa-check"></i> English &amp; Mathematics</li>
+        <li><i class="fas fa-check"></i> Basic Science &amp; Social Studies</li>
+        <li><i class="fas fa-check"></i> Computer Studies (ICT)</li>
+        <li><i class="fas fa-check"></i> Civic &amp; Religious Education</li>
+        <li><i class="fas fa-check"></i> Physical &amp; Health Education</li>
+      </ul>
+    </div>
+
+    <div class="program-card secondary reveal reveal-delay-2">
+      <div class="program-icon"><i class="fas fa-user-graduate"></i></div>
+      <h3>Secondary</h3>
+      <div class="age-range">Ages 12–17 &nbsp;·&nbsp; JSS 1 – SSS 3</div>
+      <p>College-preparatory education with specialised streams for WAEC, NECO, and university entrance.</p>
+      <ul class="program-features">
+        <li><i class="fas fa-check"></i> Sciences: Physics, Chemistry, Biology</li>
+        <li><i class="fas fa-check"></i> Arts: Literature, Government, CRS</li>
+        <li><i class="fas fa-check"></i> Commercial: Economics, Accounting</li>
+        <li><i class="fas fa-check"></i> Further Mathematics</li>
+        <li><i class="fas fa-check"></i> WAEC &amp; NECO preparation</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════ STATS — the ONE dark section ════ -->
+<section class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-item reveal">
+      <div class="number" data-target="{{ total_students|default:'0' }}">0</div>
+      <div class="label">Active Students</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-1">
+      <div class="number" data-target="{{ total_staff|default:'0' }}">0</div>
+      <div class="label">Dedicated Staff</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-2">
+      <div class="number" data-target="{{ total_classes|default:'15' }}">0</div>
+      <div class="label">Class Levels</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-3">
+      <div class="number">100%</div>
+      <div class="label">Commitment to Excellence</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════ WHY CHOOSE US ════ -->
+<section class="section" id="features">
+  <div class="section-title centered reveal">
+    <div class="overline">Our Difference</div>
+    <h2>Why Choose Helen B?</h2>
+    <p>What sets us apart in delivering quality, faith-based education.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon" style="background:#E8EAF6;color:#1A237E;"><i class="fas fa-book-reader"></i></div>
+      <h4>Academic Excellence</h4>
+      <p>Rigorous curriculum with a consistent record of outstanding examination results.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-icon" style="background:#fee2e2;color:#dc2626;"><i class="fas fa-cross"></i></div>
+      <h4>Faith-Based Values</h4>
+      <p>Strong Christian foundation instilling godly character in every student.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <div class="feature-icon" style="background:#fef3c7;color:#d97706;"><i class="fas fa-chalkboard-teacher"></i></div>
+      <h4>Expert Teachers</h4>
+      <p>Qualified, passionate educators fully committed to every child's success.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-3">
+      <div class="feature-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fas fa-laptop"></i></div>
+      <h4>Modern ICT</h4>
+      <p>Computer labs and digital tools preparing students for a tech-driven future.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon" style="background:#e0e7ff;color:#4338ca;"><i class="fas fa-shield-alt"></i></div>
+      <h4>Safe Environment</h4>
+      <p>A secure, nurturing campus where every child feels protected and valued.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-icon" style="background:#ffedd5;color:#ea580c;"><i class="fas fa-futbol"></i></div>
+      <h4>Sports &amp; Activities</h4>
+      <p>Comprehensive sports, arts, and clubs for well-rounded development.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <div class="feature-icon" style="background:#f3e8ff;color:#9333ea;"><i class="fas fa-chart-line"></i></div>
+      <h4>Online Portal</h4>
+      <p>Parents, students, and staff access grades, fees, and news anytime.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-3">
+      <div class="feature-icon" style="background:#FFFDE7;color:#D4A017;"><i class="fas fa-heart"></i></div>
+      <h4>Individual Care</h4>
+      <p>Small class sizes ensure every child gets the personalised attention they deserve.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════ NEWS & EVENTS ════ -->
+<section class="section section-alt" id="news">
+  <div class="section-title reveal">
+    <div class="overline">Stay Informed</div>
+    <h2>News &amp; Upcoming Events</h2>
+    <p>The latest from Helen B Private School.</p>
+  </div>
+
+  <div class="announcements-grid">
+    <div class="reveal">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+        <div style="width:32px;height:32px;background:#FFFDE7;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+          <i class="fas fa-bullhorn" style="color:#E30613;font-size:13px;"></i>
+        </div>
+        <span style="font-size:15px;font-weight:700;color:#0f172a;letter-spacing:-0.3px;">Latest Announcements</span>
+      </div>
+      {% for ann in announcements %}
+      <div class="announcement-item {{ ann.priority }}">
+        <h4>{{ ann.title }}</h4>
+        <p>{{ ann.content|truncatechars:130 }}</p>
+        <span class="date"><i class="far fa-calendar-alt"></i> {{ ann.publish_date|date:"d M, Y" }}</span>
+      </div>
+      {% empty %}
+      <div class="announcement-item">
+        <h4>Welcome to Helen B Private School</h4>
+        <p>Admissions are open for the {{ current_year|default:"2025/2026" }} academic session. Contact us to enrol your child today.</p>
+        <span class="date"><i class="far fa-calendar-alt"></i> Admissions Open</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="reveal">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+        <div style="width:32px;height:32px;background:#dbeafe;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+          <i class="fas fa-calendar-day" style="color:#1d4ed8;font-size:13px;"></i>
+        </div>
+        <span style="font-size:15px;font-weight:700;color:#0f172a;letter-spacing:-0.3px;">Upcoming Events</span>
+      </div>
+      <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:16px;">
+        {% for event in upcoming_events %}
+        <div class="event-item">
+          <div class="event-date-box">
+            <div class="day">{{ event.start_date|date:"d" }}</div>
+            <div class="month">{{ event.start_date|date:"M" }}</div>
+          </div>
+          <div>
+            <h4>{{ event.title }}</h4>
+            <p><i class="fas fa-clock" style="margin-right:4px;"></i>{{ event.start_date|date:"g:i A" }}{% if event.venue %} &nbsp;·&nbsp; <i class="fas fa-map-marker-alt" style="margin-right:4px;"></i>{{ event.venue }}{% endif %}</p>
+          </div>
+        </div>
+        {% empty %}
+        <div class="event-item">
+          <div class="event-date-box" style="background:#cbd5e1;">
+            <div class="day">—</div>
+            <div class="month">TBA</div>
+          </div>
+          <div>
+            <h4 style="color:#64748b;">No events scheduled yet</h4>
+            <p>Check back soon for upcoming activities.</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;text-align:center;">
+          <div style="font-size:24px;font-weight:800;color:#0f172a;letter-spacing:-1px;" data-target="{{ nursery_count }}">0</div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-top:3px;">Nursery</div>
+        </div>
+        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;text-align:center;">
+          <div style="font-size:24px;font-weight:800;color:#0f172a;letter-spacing:-1px;" data-target="{{ primary_count }}">0</div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-top:3px;">Primary</div>
+        </div>
+        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;text-align:center;">
+          <div style="font-size:24px;font-weight:800;color:#0f172a;letter-spacing:-1px;" data-target="{{ secondary_count }}">0</div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-top:3px;">Secondary</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════ CTA ════ -->
+<section class="cta-section">
+  <div class="overline" style="display:block;text-align:center;margin-bottom:10px;">Ready to Join?</div>
+  <h2>Give Your Child the Gift of<br>Quality Education</h2>
+  <p>Rooted in faith, driven by excellence — join the Helen B family today.</p>
+  <a href="#contact" class="cta-btn">
+    <i class="fas fa-paper-plane"></i>&nbsp; Enquire About Admission
+  </a>
+</section>
+
+
+<!-- ════ CONTACT ════ -->
+<section class="section" id="contact">
+  <div class="section-title reveal">
+    <div class="overline">Contact Us</div>
+    <h2>We'd Love to Hear from You</h2>
+    <p>For admissions, enquiries, or to schedule a visit — reach out below.</p>
+  </div>
+
+  <div class="contact-grid">
+    <div class="reveal">
+      <div class="contact-info-card">
+        <div class="icon navy"><i class="fas fa-map-marker-alt"></i></div>
+        <div><h4>Visit Us</h4><p>{{ SCHOOL_ADDRESS|default:"Helen B Private School Campus" }}</p></div>
+      </div>
+      <div class="contact-info-card">
+        <div class="icon red"><i class="fas fa-phone-alt"></i></div>
+        <div><h4>Call Us</h4><p>{{ SCHOOL_PHONE|default:"+234 000 000 0000" }}</p></div>
+      </div>
+      <div class="contact-info-card">
+        <div class="icon yellow"><i class="fas fa-envelope"></i></div>
+        <div><h4>Email Us</h4><p>{{ SCHOOL_EMAIL|default:"info@helenbschool.com" }}</p></div>
+      </div>
+      <div class="contact-info-card">
+        <div class="icon navy"><i class="fas fa-clock"></i></div>
+        <div><h4>Office Hours</h4><p>Monday – Friday &nbsp;·&nbsp; 7:30 AM – 3:30 PM</p></div>
+      </div>
+    </div>
+
+    <div class="contact-form reveal">
+      <h3>Send a Message</h3>
+      <form onsubmit="handleContactForm(event)">
+        <input type="text"  placeholder="Full Name"     required autocomplete="name">
+        <input type="email" placeholder="Email Address" required autocomplete="email">
+        <input type="tel"   placeholder="Phone Number"          autocomplete="tel">
+        <input type="text"  placeholder="Subject">
+        <textarea rows="5"  placeholder="Your message…" required></textarea>
+        <button type="submit" id="contactSubmitBtn">
+          <i class="fas fa-paper-plane"></i>&nbsp; Send Message
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════ FOOTER ════ -->
+<footer class="landing-footer">
+  <div class="footer-grid">
+    <div class="footer-about">
+      <div class="footer-brand">
+        <img src="{% static 'img/logo.png' %}" alt="Logo">
+        <div>
+          <div class="footer-brand-name">
+            <span class="dark-part">Helen B</span><span class="red-part"> School</span>
+          </div>
+          <div class="footer-brand-motto">God's Chosen Vessel</div>
+        </div>
+      </div>
+      <p>A premier Nursery, Primary and Secondary school dedicated to nurturing God's chosen vessels through academic excellence, strong character, and unwavering faith.</p>
+      <div class="footer-social">
+        <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" title="X"><i class="fab fa-x-twitter"></i></a>
+        <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h5>Quick Links</h5>
+      <ul>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#programs">Academics</a></li>
+        <li><a href="#features">Why Choose Us</a></li>
+        <li><a href="#news">News &amp; Events</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>Academics</h5>
+      <ul>
+        <li><a href="#programs">Nursery Section</a></li>
+        <li><a href="#programs">Primary Section</a></li>
+        <li><a href="#programs">Secondary Section</a></li>
+        <li><a href="{% url 'login' %}">Student Portal</a></li>
+        <li><a href="{% url 'login' %}">Parent Portal</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>Contact</h5>
+      <ul>
+        <li><a href="#contact"><i class="fas fa-map-marker-alt" style="margin-right:6px;"></i>Location</a></li>
+        <li><a href="#contact"><i class="fas fa-phone-alt" style="margin-right:6px;"></i>Call Us</a></li>
+        <li><a href="#contact"><i class="fas fa-envelope" style="margin-right:6px;"></i>Email Us</a></li>
+        <li><a href="{% url 'login' %}"><i class="fas fa-sign-in-alt" style="margin-right:6px;"></i>Portal Login</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>&copy; {% now "Y" %} Helen B Private School. All rights reserved.</span>
+    <span>
+      <a href="{% url 'login' %}">Staff &amp; Student Portal</a>
+      &nbsp;·&nbsp; God's Chosen Vessel
+    </span>
+  </div>
+</footer>
+
+
+<script>
+// ── Navbar scroll
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 40);
+}, { passive: true });
+
+// ── Mobile nav
+const navToggle = document.getElementById('navToggle');
+const navLinks  = document.getElementById('navLinks');
+const navIcon   = navToggle.querySelector('i');
+navToggle.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  navIcon.className = open ? 'fas fa-times' : 'fas fa-bars';
+});
+navLinks.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    navIcon.className = 'fas fa-bars';
+  });
+});
+
+// ── Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+});
+
+// ── Count-up
+function countUp(el, target, ms) {
+  if (!target) return;
+  const start = performance.now();
+  const step = now => {
+    const p = Math.min((now - start) / ms, 1);
+    el.textContent = Math.round((1 - Math.pow(1 - p, 3)) * target).toLocaleString();
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// ── Intersection observer
+const io = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('active');
+    entry.target.querySelectorAll('[data-target]').forEach(el => {
+      const t = parseInt(el.dataset.target, 10);
+      if (!isNaN(t) && t > 0) countUp(el, t, 1400);
+    });
+    io.unobserve(entry.target);
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal, .stat-item').forEach(el => io.observe(el));
+
+// ── Contact form
+function handleContactForm(e) {
+  e.preventDefault();
+  const btn = document.getElementById('contactSubmitBtn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>&nbsp; Sending…';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = '<i class="fas fa-check"></i>&nbsp; Sent!';
+    btn.style.background = '#E30613';
+    e.target.reset();
+    setTimeout(() => {
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i>&nbsp; Send Message';
+      btn.style.background = '';
+      btn.disabled = false;
+    }, 3000);
+  }, 1200);
+}
+</script>
+</body>
+</html>

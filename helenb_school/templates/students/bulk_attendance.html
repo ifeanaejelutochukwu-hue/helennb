@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Mark Attendance{% endblock %}
+{% block page_title %}Mark Attendance{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-title"><i class="fas fa-clipboard-check"></i> {{ class_level }} — Bulk Attendance</div>
+</div>
+
+<div class="card">
+  <div class="card-navy-header">
+    <h5 class="mb-0 text-white fw-700">Mark Attendance for {{ class_level }}</h5>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label">Date *</label>
+          <input type="date" name="date" class="form-control" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Term *</label>
+          <select name="term" class="form-select" required>
+            {% if current_term %}<option value="{{ current_term.pk }}" selected>{{ current_term }}</option>{% endif %}
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="hb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student Name</th>
+              <th>Admission No</th>
+              <th>
+                Status
+                <div class="d-flex gap-1 mt-1">
+                  <button type="button" class="btn btn-xs btn-success" onclick="markAll('present')" style="font-size:10px;padding:2px 6px;">All Present</button>
+                  <button type="button" class="btn btn-xs btn-danger" onclick="markAll('absent')" style="font-size:10px;padding:2px 6px;">All Absent</button>
+                </div>
+              </th>
+              <th>Remark</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in students %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td class="fw-bold">{{ student.get_full_name }}</td>
+              <td><code>{{ student.admission_number }}</code></td>
+              <td>
+                <select name="status_{{ student.pk }}" class="form-select status-select" style="width:130px;">
+                  <option value="present">Present</option>
+                  <option value="absent">Absent</option>
+                  <option value="late">Late</option>
+                  <option value="excused">Excused</option>
+                </select>
+              </td>
+              <td>
+                <input type="text" name="remark_{{ student.pk }}" class="form-control" style="width:180px;" placeholder="Optional remark">
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No students in this class.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <hr>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn-hb-primary"><i class="fas fa-save me-1"></i> Save Attendance</button>
+        <a href="{% url 'attendance_list' %}" class="btn btn-outline-secondary rounded-hb">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function markAll(status) {
+  document.querySelectorAll('.status-select').forEach(s => s.value = status);
+}
+</script>
+{% endblock %}

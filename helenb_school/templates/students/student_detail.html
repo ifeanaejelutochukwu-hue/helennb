@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% block title %}{{ student.get_full_name }}{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+{% block breadcrumb %}&nbsp;/&nbsp;<a href="{% url 'student_list' %}">Students</a>&nbsp;/&nbsp;{{ student.get_full_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-hero {
+  background: linear-gradient(135deg, var(--hb-navy-dark) 0%, #1e2b8a 50%, #283593 100%);
+  border-radius: 16px; padding: 32px; position: relative; overflow: hidden; margin-bottom: 24px;
+  box-shadow: 0 8px 32px rgba(26,35,126,0.22);
+}
+.profile-hero::before {
+  content: '';
+  position: absolute; top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(255,215,0,0.1), transparent 60%);
+  border-radius: 50%;
+}
+.profile-hero::after {
+  content: '';
+  position: absolute; bottom: -30px; left: 50%;
+  width: 150px; height: 150px;
+  background: radial-gradient(circle, rgba(204,0,0,0.07), transparent 60%);
+  border-radius: 50%;
+}
+.profile-avatar {
+  width: 90px; height: 90px; border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255,215,0,0.5);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.profile-avatar-initials {
+  width: 90px; height: 90px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--hb-yellow-dark), var(--hb-yellow));
+  color: var(--hb-navy-dark); font-weight: 900; font-size: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border: 3px solid rgba(255,255,255,0.15);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3); flex-shrink: 0;
+}
+.profile-name { font-size: 22px; font-weight: 800; color: white; letter-spacing: -0.3px; }
+.profile-class { font-size: 14px; color: rgba(255,255,255,0.65); margin-top: 4px; }
+.profile-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: var(--hb-yellow); border-radius: 99px; padding: 4px 14px; font-size: 11.5px; font-weight: 700; display: inline-block; margin-top: 8px; }
+
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.info-item { padding: 12px 14px; background: var(--hb-grey-light); border-radius: 10px; border: 1px solid var(--hb-grey); }
+.info-item .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--hb-text-muted); font-weight: 700; margin-bottom: 3px; }
+.info-item .val { font-size: 13.5px; font-weight: 600; color: var(--hb-text); }
+
+.nav-tabs-hb { border-bottom: 2px solid var(--hb-grey); margin-bottom: 20px; display: flex; gap: 4px; }
+.nav-tab-btn { padding: 10px 18px; border: none; background: none; font-size: 13.5px; font-weight: 600; color: var(--hb-text-muted); border-bottom: 2px solid transparent; margin-bottom: -2px; cursor: pointer; transition: all 0.2s; border-radius: 6px 6px 0 0; font-family: inherit; }
+.nav-tab-btn:hover { color: var(--hb-navy); background: var(--hb-grey-light); }
+.nav-tab-btn.active { color: var(--hb-navy); border-bottom-color: var(--hb-navy); }
+.tab-panel { display: none; } .tab-panel.active { display: block; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-title"><i class="fas fa-user-graduate"></i> {{ student.get_full_name }}</div>
+  {% if request.user.is_admin %}
+  <div class="d-flex gap-2">
+    <a href="{% url 'student_edit' student.pk %}" class="btn-hb-primary"><i class="fas fa-pen"></i> Edit</a>
+    <a href="{% url 'parent_create_for_student' student.pk %}" class="btn-hb-yellow"><i class="fas fa-user-plus"></i> Add Parent</a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Profile Hero -->
+<div class="profile-hero">
+  <div class="d-flex align-items-center gap-4 position-relative" style="z-index:1;">
+    {% if student.photo %}
+    <img src="{{ student.photo.url }}" class="profile-avatar" alt="{{ student.get_full_name }}">
+    {% else %}
+    <div class="profile-avatar-initials">
+      {{ student.first_name|first|upper }}{{ student.last_name|first|upper }}
+    </div>
+    {% endif %}
+    <div>
+      <div class="profile-name">{{ student.get_full_name }}</div>
+      <div class="profile-class">{{ student.current_class|default:"No class assigned" }}</div>
+      <div class="profile-badge">{{ student.student_id }}</div>
+    </div>
+    <div class="ms-auto d-none d-md-flex gap-3 text-center">
+      <div>
+        <div style="font-size:22px;font-weight:800;color:var(--hb-yellow);">{{ grades|length }}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.55);text-transform:uppercase;letter-spacing:0.6px;">Subjects</div>
+      </div>
+      <div style="border-left:1px solid rgba(255,255,255,0.12);padding-left:20px;">
+        <div style="font-size:22px;font-weight:800;color:var(--hb-yellow);">{{ attendance|length }}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.55);text-transform:uppercase;letter-spacing:0.6px;">Att. Records</div>
+      </div>
+      <div style="border-left:1px solid rgba(255,255,255,0.12);padding-left:20px;">
+        <div style="font-size:22px;font-weight:800;color:var(--hb-yellow);">{{ invoices|length }}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.55);text-transform:uppercase;letter-spacing:0.6px;">Invoices</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Left: Info card -->
+  <div class="col-md-4">
+    <div class="card mb-3">
+      <div class="card-header"><div class="card-header-title"><i class="fas fa-id-card"></i> Personal Details</div></div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item"><div class="lbl">Admission No</div><div class="val">{{ student.admission_number }}</div></div>
+          <div class="info-item"><div class="lbl">Date of Birth</div><div class="val">{{ student.date_of_birth|date:"d M Y" }}</div></div>
+          <div class="info-item"><div class="lbl">Age</div><div class="val">{{ student.age }} years</div></div>
+          <div class="info-item"><div class="lbl">Gender</div><div class="val">{{ student.get_gender_display }}</div></div>
+          <div class="info-item"><div class="lbl">Blood Group</div><div class="val">{{ student.blood_group|default:"—" }}</div></div>
+          <div class="info-item"><div class="lbl">Religion</div><div class="val">{{ student.get_religion_display|default:"—" }}</div></div>
+          <div class="info-item"><div class="lbl">Nationality</div><div class="val">{{ student.nationality }}</div></div>
+          <div class="info-item"><div class="lbl">State</div><div class="val">{{ student.state_of_origin|default:"—" }}</div></div>
+        </div>
+        <div class="mt-3 p-3 rounded-3" style="background:var(--hb-grey-light);border:1px solid var(--hb-grey);">
+          <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.7px;color:var(--hb-text-muted);font-weight:700;margin-bottom:4px;">Address</div>
+          <div style="font-size:13px;color:var(--hb-text);">{{ student.address }}</div>
+        </div>
+        <div class="mt-2 p-3 rounded-3" style="background:var(--hb-grey-light);border:1px solid var(--hb-grey);">
+          <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.7px;color:var(--hb-text-muted);font-weight:700;margin-bottom:4px;">Admission Date</div>
+          <div style="font-size:13px;color:var(--hb-text);font-weight:600;">{{ student.admission_date|date:"d F Y" }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parents -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-title"><i class="fas fa-users"></i> Parents / Guardians</div>
+        {% if request.user.is_admin %}
+        <a href="{% url 'parent_create_for_student' student.pk %}" style="font-size:12px;color:var(--hb-navy);font-weight:600;">
+          <i class="fas fa-plus me-1"></i>Add
+        </a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% for p in parents %}
+        <div class="d-flex align-items-center gap-3 mb-3 pb-3" style="{% if not forloop.last %}border-bottom:1px solid var(--hb-grey);{% endif %}">
+          <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--hb-navy),var(--hb-navy-light));color:white;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;">
+            {{ p.first_name|first }}{{ p.last_name|first }}
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">{{ p.first_name }} {{ p.last_name }}</div>
+            <div style="font-size:12px;color:var(--hb-text-muted);">{{ p.get_relationship_display }} &bull; {{ p.phone }}</div>
+          </div>
+          {% if p.is_emergency_contact %}
+          <span class="badge-hb badge-active ms-auto" style="font-size:10px;flex-shrink:0;">Emergency</span>
+          {% endif %}
+        </div>
+        {% empty %}
+        <p class="text-center py-2" style="color:var(--hb-text-muted);font-size:13px;">No parents linked yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Tabs -->
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-body pb-0 pt-3 px-3">
+        <div class="nav-tabs-hb">
+          <button class="nav-tab-btn active" onclick="switchTab('grades', this)">
+            <i class="fas fa-star me-1"></i> Results ({{ grades|length }})
+          </button>
+          <button class="nav-tab-btn" onclick="switchTab('attendance', this)">
+            <i class="fas fa-calendar-check me-1"></i> Attendance
+          </button>
+          <button class="nav-tab-btn" onclick="switchTab('fees', this)">
+            <i class="fas fa-file-invoice me-1"></i> Fees ({{ invoices|length }})
+          </button>
+        </div>
+      </div>
+
+      <!-- Grades -->
+      <div id="tab-grades" class="tab-panel active">
+        {% if grades %}
+        <div class="d-flex justify-content-end px-3 pb-2">
+          {% with grades.0.term as t %}
+          <a href="{% url 'student_result_sheet' student.pk t.pk %}" class="btn-hb-danger" style="font-size:12px;padding:6px 14px;">
+            <i class="fas fa-file-pdf"></i> Download PDF
+          </a>
+          {% endwith %}
+        </div>
+        {% endif %}
+        <table class="hb-table">
+          <thead>
+            <tr>
+              <th>Subject</th><th>Term</th><th>CA 1</th><th>CA 2</th><th>Exam</th><th>Total</th><th>Grade</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for g in grades %}
+            <tr>
+              <td style="font-weight:600;">{{ g.subject }}</td>
+              <td style="font-size:12px;color:var(--hb-text-muted);">{{ g.term }}</td>
+              <td>{{ g.ca1 }}</td><td>{{ g.ca2 }}</td><td>{{ g.exam }}</td>
+              <td><strong>{{ g.total }}</strong></td>
+              <td><span class="grade-{{ g.grade_letter|lower }}">{{ g.grade_letter }} — {{ g.grade_remark }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center py-4" style="color:var(--hb-text-muted);">
+              <i class="fas fa-star fa-2x mb-2 d-block opacity-25"></i>No grades recorded yet.
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Attendance -->
+      <div id="tab-attendance" class="tab-panel">
+        <table class="hb-table">
+          <thead><tr><th>Date</th><th>Status</th><th>Term</th><th>Remark</th></tr></thead>
+          <tbody>
+            {% for att in attendance %}
+            <tr>
+              <td>{{ att.date|date:"d M Y" }}</td>
+              <td>
+                <span class="badge-hb
+                  {% if att.status == 'present' %}badge-active
+                  {% elif att.status == 'absent' %}badge-inactive
+                  {% elif att.status == 'late' %}badge-pending
+                  {% else %}badge-partial{% endif %}">
+                  {{ att.get_status_display }}
+                </span>
+              </td>
+              <td style="font-size:12px;">{{ att.term }}</td>
+              <td style="color:var(--hb-text-muted);font-size:12px;">{{ att.remark|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center py-4" style="color:var(--hb-text-muted);">
+              <i class="fas fa-calendar fa-2x mb-2 d-block opacity-25"></i>No attendance records.
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Fees -->
+      <div id="tab-fees" class="tab-panel">
+        <table class="hb-table">
+          <thead><tr><th>Invoice #</th><th>Fee Type</th><th>Amount Due</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for inv in invoices %}
+            <tr>
+              <td><a href="{% url 'invoice_detail' inv.pk %}" style="font-weight:600;"><code>{{ inv.invoice_number }}</code></a></td>
+              <td>{{ inv.fee_structure.fee_category }}</td>
+              <td>₦{{ inv.amount_due|floatformat:2 }}</td>
+              <td class="{% if inv.amount_paid > 0 %}text-success{% endif %}">₦{{ inv.amount_paid|floatformat:2 }}</td>
+              <td class="{% if inv.balance > 0 %}text-danger fw-bold{% endif %}">₦{{ inv.balance|floatformat:2 }}</td>
+              <td><span class="badge-hb badge-{{ inv.status }}">{{ inv.get_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center py-4" style="color:var(--hb-text-muted);">
+              <i class="fas fa-file-invoice fa-2x mb-2 d-block opacity-25"></i>No invoices found.
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+{% endblock %}

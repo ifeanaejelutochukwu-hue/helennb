@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+{% block page_title %}Invoice Detail{% endblock %}
+{% block breadcrumb %}&nbsp;/&nbsp;<a href="{% url 'invoice_list' %}">Invoices</a>&nbsp;/&nbsp;{{ invoice.invoice_number }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.inv-hero {
+  background: linear-gradient(135deg, var(--hb-navy-dark), var(--hb-navy));
+  border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+  box-shadow: 0 6px 24px rgba(26,35,126,0.18); position: relative; overflow: hidden;
+}
+.inv-hero::before {
+  content: ''; position: absolute; top: -30px; right: -30px;
+  width: 140px; height: 140px;
+  background: radial-gradient(circle, rgba(255,215,0,0.1), transparent 60%); border-radius: 50%;
+}
+.amount-box {
+  border-radius: 12px; padding: 18px; text-align: center;
+  transition: transform 0.2s ease;
+}
+.amount-box:hover { transform: translateY(-2px); }
+.amount-val { font-size: 20px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+.amount-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px; font-weight: 700; color: var(--hb-text-muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-title"><i class="fas fa-file-invoice"></i> Invoice #{{ invoice.invoice_number }}</div>
+  <div class="d-flex gap-2">
+    {% if request.user.is_admin or request.user.is_accountant %}
+    {% if invoice.status != 'paid' and invoice.status != 'waived' %}
+    <a href="{% url 'payment_create_for_invoice' invoice.pk %}" class="btn-hb-yellow">
+      <i class="fas fa-money-bill-wave"></i> Record Payment
+    </a>
+    {% endif %}
+    {% endif %}
+    <a href="{% url 'invoice_list' %}" class="btn btn-outline-secondary rounded-3 px-3">
+      <i class="fas fa-arrow-left me-1"></i> Back
+    </a>
+  </div>
+</div>
+
+<!-- Invoice Hero -->
+<div class="inv-hero">
+  <div class="row align-items-center g-3" style="position:relative;z-index:1;">
+    <div class="col-md-6">
+      <div style="font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:4px;">Invoice Number</div>
+      <div style="font-size:22px;font-weight:800;color:white;">{{ invoice.invoice_number }}</div>
+      <div style="margin-top:10px;">
+        <span class="badge-hb
+          {% if invoice.status == 'paid' %}badge-paid
+          {% elif invoice.status == 'partial' %}badge-partial
+          {% elif invoice.status == 'overdue' %}badge-overdue
+          {% else %}badge-unpaid{% endif %}
+          " style="font-size:12px;padding:6px 16px;">
+          {{ invoice.get_status_display }}
+        </span>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="row g-2">
+        <div class="col-4">
+          <div class="amount-box" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);">
+            <div class="amount-val" style="color:var(--hb-yellow);">₦{{ invoice.amount_due|floatformat:2 }}</div>
+            <div class="amount-lbl" style="color:rgba(255,255,255,0.5);">Amount Due</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="amount-box" style="background:rgba(105,240,174,0.1);border:1px solid rgba(105,240,174,0.2);">
+            <div class="amount-val" style="color:#69f0ae;">₦{{ invoice.amount_paid|floatformat:2 }}</div>
+            <div class="amount-lbl" style="color:rgba(255,255,255,0.5);">Paid</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="amount-box" style="background:rgba(255,110,110,0.1);border:1px solid rgba(255,110,110,0.2);">
+            <div class="amount-val" style="color:#ff6e6e;">₦{{ invoice.balance|floatformat:2 }}</div>
+            <div class="amount-lbl" style="color:rgba(255,255,255,0.5);">Balance</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Invoice Details -->
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header"><div class="card-header-title"><i class="fas fa-info-circle"></i> Invoice Details</div></div>
+      <div class="card-body">
+        {% for label, value, extra in invoice_details %}
+        {% empty %}
+        <!-- Render inline -->
+        {% endfor %}
+        <div style="display:grid;gap:10px;">
+          {% with details=invoice %}
+          <div style="padding:12px;background:var(--hb-grey-light);border-radius:10px;border:1px solid var(--hb-grey);">
+            <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.7px;color:var(--hb-text-muted);font-weight:700;margin-bottom:3px;">Student</div>
+            <div style="font-weight:700;"><a href="{% url 'student_detail' invoice.student.pk %}">{{ invoice.student.get_full_name }}</a></div>
+            <div style="font-size:12px;color:var(--hb-text-muted);">{{ invoice.student.admission_number }}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div style="padding:12px;background:var(--hb-grey-light);border-radius:10px;border:1px solid var(--hb-grey);">
+              <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.7px;color:var(--hb-text-muted);font-weight:700;margin-bottom:3px;">Fee Type</div>
+              <div style="font-weight:600;font-size:13px;">{{ invoice.fee_structure.fee_category }}</div>
+            </div>
+            <div style="padding:12px;background:var(--hb-grey-light);border-radius:10px;border:1px solid var(--hb-grey);">
+              <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.7px;color:var(--hb-text-muted);font-weight:700;margin-bottom:3px;">Term</div>
+              <div style="font-weight:600;font-size:13px;">{{ invoice.fee_structure.term }}</div>
+            </div>
+            <div style="padding:12px;background:var(--hb-grey-light);border-radius:10px;border:1px solid var(--hb-grey);">
+              <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.7px;color:var(--hb-text-muted);font-weight:700;margin-bottom:3px;">Issued</div>
+              <div style="font-weight:600;font-size:13px;">{{ invoice.issued_date|date:"d M Y" }}</div>
+            </div>
+            <div style="padding:12px;background:var(--hb-grey-light);border-radius:10px;border:1px solid var(--hb-grey);{% if invoice.is_overdue %}border-color:var(--hb-red);{% endif %}">
+              <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.7px;color:var(--hb-text-muted);font-weight:700;margin-bottom:3px;">Due Date</div>
+              <div style="font-weight:700;font-size:13px;{% if invoice.is_overdue %}color:var(--hb-red);{% endif %}">{{ invoice.due_date|date:"d M Y" }}{% if invoice.is_overdue %} <i class="fas fa-exclamation-circle"></i>{% endif %}</div>
+            </div>
+          </div>
+          {% if invoice.notes %}
+          <div style="padding:12px;background:var(--hb-grey-light);border-radius:10px;border:1px solid var(--hb-grey);">
+            <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.7px;color:var(--hb-text-muted);font-weight:700;margin-bottom:3px;">Notes</div>
+            <div style="font-size:13px;">{{ invoice.notes }}</div>
+          </div>
+          {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment History -->
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-title"><i class="fas fa-history"></i> Payment History</div>
+        {% if request.user.is_admin or request.user.is_accountant %}
+        {% if invoice.status != 'paid' %}
+        <a href="{% url 'payment_create_for_invoice' invoice.pk %}" class="btn-hb-primary" style="font-size:12px;padding:6px 14px;">
+          <i class="fas fa-plus me-1"></i> Add Payment
+        </a>
+        {% endif %}
+        {% endif %}
+      </div>
+      {% if payments %}
+      <div class="table-responsive">
+        <table class="hb-table">
+          <thead><tr><th>Receipt #</th><th>Amount</th><th>Method</th><th>Date</th><th>Receipt</th></tr></thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td><code style="background:var(--hb-grey-light);padding:2px 8px;border-radius:5px;font-size:12px;">{{ p.receipt_number }}</code></td>
+              <td style="font-weight:700;color:#2e7d32;">₦{{ p.amount|floatformat:2 }}</td>
+              <td style="font-size:13px;">{{ p.get_payment_method_display }}</td>
+              <td style="font-size:13px;">{{ p.payment_date|date:"d M Y" }}</td>
+              <td>
+                <a href="{% url 'fee_receipt_pdf' p.pk %}" class="btn btn-sm btn-outline-danger" style="border-radius:7px;" title="Download Receipt PDF">
+                  <i class="fas fa-file-pdf"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="card-body text-center py-4" style="color:var(--hb-text-muted);">
+        <i class="fas fa-money-bill-wave fa-2x mb-2 d-block opacity-25"></i>
+        No payments recorded yet.
+        {% if request.user.is_admin or request.user.is_accountant %}
+        <br>
+        <a href="{% url 'payment_create_for_invoice' invoice.pk %}" class="btn-hb-primary mt-2 d-inline-flex">
+          <i class="fas fa-plus me-1"></i> Record First Payment
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

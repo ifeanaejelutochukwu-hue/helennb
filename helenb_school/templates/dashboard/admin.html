@@ -1,0 +1,425 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ─── Welcome ─── */
+.welcome {
+  background: var(--navy-dark);
+  border-radius: 14px;
+  padding: 28px 32px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.welcome::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--yellow), var(--red));
+}
+.welcome-glow {
+  position: absolute; top: -40px; right: 60px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(255,215,0,.08), transparent 65%);
+  border-radius: 50%; pointer-events: none;
+}
+.welcome-eyebrow {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .08em;
+  color: rgba(255,215,0,.7);
+  display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+}
+.welcome-eyebrow::before {
+  content: ''; width: 16px; height: 1.5px;
+  background: rgba(255,215,0,.6); border-radius: 2px; display: inline-block;
+}
+.welcome-name {
+  font-size: 22px; font-weight: 700; color: #fff; letter-spacing: -.4px; margin-bottom: 5px;
+}
+.welcome-meta {
+  font-size: 13px; color: rgba(255,255,255,.4);
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+}
+.welcome-meta span { display: flex; align-items: center; gap: 5px; }
+.welcome-avatar {
+  width: 66px; height: 66px; border-radius: 50%;
+  background: rgba(255,215,0,.15); border: 2px solid rgba(255,215,0,.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700; color: var(--yellow); flex-shrink: 0;
+}
+.overdue-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(227,6,19,.15); border: 1px solid rgba(227,6,19,.3);
+  color: #fca5a5; border-radius: 9999px; padding: 3px 12px;
+  font-size: 11.5px; font-weight: 500; margin-top: 10px;
+  width: fit-content; text-decoration: none; transition: background .15s;
+}
+.overdue-tag:hover { background: rgba(227,6,19,.25); color: #fff; }
+
+/* ─── Stat grid ─── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* ─── Section grid ─── */
+.section-grid-2 {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.section-grid-8-4 {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+
+/* ─── Clean section card ─── */
+.s-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  height: 100%;
+}
+.s-card-head {
+  padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--gray-50);
+}
+.s-card-title {
+  font-size: 13.5px; font-weight: 600; color: var(--gray-900);
+  display: flex; align-items: center; gap: 8px;
+}
+.s-card-title i { color: var(--navy); font-size: 13px; }
+.s-card-body { padding: 16px 20px; }
+.view-link {
+  font-size: 12px; font-weight: 500; color: var(--gray-400);
+  text-decoration: none; display: flex; align-items: center; gap: 3px;
+  transition: color .15s;
+}
+.view-link:hover { color: var(--navy); }
+
+/* ─── Finance block ─── */
+.fin-row {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px;
+}
+.fin-block {
+  background: var(--gray-50); border-radius: 9px;
+  padding: 13px; text-align: center;
+}
+.fin-val { font-size: 15px; font-weight: 700; line-height: 1; margin-bottom: 3px; }
+.fin-lbl { font-size: 10.5px; color: var(--gray-400); text-transform: uppercase; letter-spacing: .04em; font-weight: 500; }
+
+/* ─── Attendance ─── */
+.att-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.att-block {
+  border-radius: 9px; padding: 14px; text-align: center; border: 1px solid transparent;
+}
+.att-num { font-size: 26px; font-weight: 700; letter-spacing: -1px; line-height: 1; margin-bottom: 3px; }
+.att-lbl { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--gray-400); }
+
+/* ─── Section bars ─── */
+.sec-bar { margin-bottom: 10px; }
+.sec-bar:last-child { margin-bottom: 0; }
+.sec-bar-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.sec-bar-top span:last-child { font-size: 12.5px; font-weight: 600; color: var(--gray-800); }
+
+/* ─── Announcement list ─── */
+.ann-row {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--gray-50);
+  display: flex; gap: 11px; align-items: flex-start;
+}
+.ann-row:last-child { border-bottom: none; }
+.ann-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.ann-dot.urgent { background: var(--red); }
+.ann-dot.high   { background: var(--warning); }
+.ann-dot.normal { background: var(--navy); }
+.ann-dot.low    { background: var(--gray-300); }
+.ann-title {
+  font-size: 13.5px; font-weight: 500; color: var(--gray-800);
+  text-decoration: none; display: block; margin-bottom: 2px; transition: color .15s;
+}
+.ann-title:hover { color: var(--navy); }
+.ann-meta { font-size: 11.5px; color: var(--gray-400); display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ─── Quick actions ─── */
+.qa {
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 13px; border-radius: 9px;
+  border: none; background: var(--gray-50);
+  color: var(--gray-700); font-size: 13.5px; font-weight: 500;
+  cursor: pointer; text-decoration: none; transition: all .15s; font-family: inherit;
+}
+.qa:hover { background: var(--navy-50); color: var(--navy); }
+.qa-icon {
+  width: 30px; height: 30px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+}
+
+@media(max-width:1100px){
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .section-grid-2,.section-grid-8-4{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .stat-grid{grid-template-columns:1fr}
+  .fin-row{grid-template-columns:1fr}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Welcome -->
+<div class="welcome">
+  <div class="welcome-glow"></div>
+  <div style="position:relative;z-index:1;">
+    <div class="welcome-eyebrow">Administration Portal</div>
+    <div class="welcome-name">Good day, {{ request.user.first_name|default:request.user.username }}.</div>
+    <div class="welcome-meta">
+      {% if current_term %}
+      <span><i class="fas fa-bookmark"></i> {{ current_term }} &mdash; {{ current_year }}</span>
+      {% else %}
+      <span style="color:rgba(255,215,0,.7);"><i class="fas fa-exclamation-triangle"></i> No active term set</span>
+      {% endif %}
+      <span><i class="fas fa-calendar"></i> {{ today|date:"l, d F Y" }}</span>
+    </div>
+    {% if overdue_invoices > 0 %}
+    <a href="{% url 'invoice_list' %}?status=overdue" class="overdue-tag">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ overdue_invoices }} overdue invoice{{ overdue_invoices|pluralize }} need attention
+    </a>
+    {% endif %}
+  </div>
+  <div class="welcome-avatar" style="position:relative;z-index:1;">
+    {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
+  </div>
+</div>
+
+
+<!-- Stats -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon primary"><i class="fas fa-user-graduate"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Students</div>
+      <div class="stat-value">{{ total_students }}</div>
+      <div class="stat-change" style="gap:4px;flex-wrap:wrap;">
+        <span class="badge-hb badge-nursery">N {{ nursery_count }}</span>
+        <span class="badge-hb badge-primary">P {{ primary_count }}</span>
+        <span class="badge-hb badge-secondary">S {{ secondary_count }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon warning"><i class="fas fa-chalkboard-teacher"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Staff</div>
+      <div class="stat-value">{{ total_staff }}</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon success"><i class="fas fa-chalkboard"></i></div>
+    <div class="stat-card-text">
+      <div class="stat-label">Classes</div>
+      <div class="stat-value">{{ total_classes }}</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon {% if overdue_invoices > 0 %}danger{% else %}info{% endif %}">
+      <i class="fas fa-file-invoice"></i>
+    </div>
+    <div class="stat-card-text">
+      <div class="stat-label">Overdue Fees</div>
+      <div class="stat-value">{{ overdue_invoices }}</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Finance + Attendance -->
+<div class="section-grid-2">
+
+  <div class="s-card">
+    <div class="s-card-head">
+      <div class="s-card-title"><i class="fas fa-chart-pie"></i> Finance Overview</div>
+      <a href="{% url 'finance_overview' %}" class="view-link">Full report <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="s-card-body">
+      <div class="fin-row">
+        <div class="fin-block">
+          <div class="fin-val" style="color:var(--gray-900);">₦{{ total_invoiced|floatformat:0 }}</div>
+          <div class="fin-lbl">Invoiced</div>
+        </div>
+        <div class="fin-block">
+          <div class="fin-val" style="color:var(--success);">₦{{ total_collected|floatformat:0 }}</div>
+          <div class="fin-lbl">Collected</div>
+        </div>
+        <div class="fin-block">
+          <div class="fin-val" style="color:var(--red);">₦{{ outstanding|floatformat:0 }}</div>
+          <div class="fin-lbl">Outstanding</div>
+        </div>
+      </div>
+      {% if total_invoiced %}
+      {% widthratio total_collected total_invoiced 100 as coll_pct %}
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+        <span style="font-size:12px;color:var(--gray-400);">Collection rate</span>
+        <span style="font-size:13px;font-weight:700;color:var(--gray-800);">{{ coll_pct }}%</span>
+      </div>
+      <div class="progress-bar-hb">
+        <div class="progress-fill green" style="width:{{ coll_pct }}%;"></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="s-card">
+    <div class="s-card-head">
+      <div class="s-card-title"><i class="fas fa-clipboard-check"></i> Attendance</div>
+      <a href="{% url 'attendance_list' %}" class="view-link">View <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="s-card-body">
+      <div class="att-row">
+        <div class="att-block" style="background:var(--success-50);border-color:var(--success-100);">
+          <div class="att-num" style="color:var(--success);">{{ present_today }}</div>
+          <div class="att-lbl">Present</div>
+        </div>
+        <div class="att-block" style="background:var(--danger-50);border-color:var(--danger-100);">
+          <div class="att-num" style="color:var(--danger);">{{ absent_today }}</div>
+          <div class="att-lbl">Absent</div>
+        </div>
+      </div>
+      {% with total=nursery_count|add:primary_count|add:secondary_count %}
+      <div class="sec-bar">
+        <div class="sec-bar-top">
+          <span class="badge-hb badge-nursery">Nursery</span>
+          <span>{{ nursery_count }}</span>
+        </div>
+        <div class="progress-bar-hb">{% if total %}<div class="progress-fill yellow" style="width:{% widthratio nursery_count total 100 %}%;"></div>{% endif %}</div>
+      </div>
+      <div class="sec-bar">
+        <div class="sec-bar-top">
+          <span class="badge-hb badge-primary">Primary</span>
+          <span>{{ primary_count }}</span>
+        </div>
+        <div class="progress-bar-hb">{% if total %}<div class="progress-fill" style="width:{% widthratio primary_count total 100 %}%;"></div>{% endif %}</div>
+      </div>
+      <div class="sec-bar">
+        <div class="sec-bar-top">
+          <span class="badge-hb badge-secondary">Secondary</span>
+          <span>{{ secondary_count }}</span>
+        </div>
+        <div class="progress-bar-hb">{% if total %}<div class="progress-fill red" style="width:{% widthratio secondary_count total 100 %}%;"></div>{% endif %}</div>
+      </div>
+      {% endwith %}
+    </div>
+  </div>
+
+</div>
+
+
+<!-- Announcements + Quick Actions -->
+<div class="section-grid-8-4">
+
+  <div class="s-card">
+    <div class="s-card-head">
+      <div class="s-card-title"><i class="fas fa-bullhorn"></i> Announcements</div>
+      <a href="{% url 'announcement_create' %}" class="btn-hb-primary" style="font-size:12px;padding:6px 12px;">
+        <i class="fas fa-plus"></i> New
+      </a>
+    </div>
+    <div class="s-card-body" style="padding-top:4px;padding-bottom:4px;">
+      {% if announcements %}
+        {% for ann in announcements %}
+        <div class="ann-row">
+          <div class="ann-dot {{ ann.priority }}"></div>
+          <div style="flex:1;min-width:0;">
+            <a href="{% url 'announcement_detail' ann.pk %}" class="ann-title">{{ ann.title }}</a>
+            <div class="ann-meta">
+              <span>{{ ann.get_audience_display }}</span>
+              <span>{{ ann.publish_date|date:"d M Y" }}</span>
+              <span class="badge-hb {% if ann.priority == 'urgent' %}badge-unpaid{% elif ann.priority == 'high' %}badge-pending{% else %}badge-active{% endif %}">
+                {{ ann.get_priority_display }}
+              </span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div style="text-align:center;padding:28px 0;color:var(--gray-300);">
+        <i class="fas fa-bullhorn" style="font-size:20px;display:block;margin-bottom:6px;"></i>
+        <span style="font-size:13px;">No announcements yet</span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="s-card">
+    <div class="s-card-head">
+      <div class="s-card-title"><i class="fas fa-bolt"></i> Quick Actions</div>
+    </div>
+    <div class="s-card-body" style="display:flex;flex-direction:column;gap:6px;">
+
+      <a href="{% url 'student_create' %}" class="qa">
+        <div class="qa-icon" style="background:var(--navy-50);color:var(--navy);">
+          <i class="fas fa-user-plus"></i>
+        </div>
+        Enrol Student
+      </a>
+
+      <a href="{% url 'staff_create' %}" class="qa">
+        <div class="qa-icon" style="background:var(--warning-100);color:var(--warning);">
+          <i class="fas fa-user-tie"></i>
+        </div>
+        Add Staff
+      </a>
+
+      <a href="{% url 'invoice_create' %}" class="qa">
+        <div class="qa-icon" style="background:var(--info-100);color:var(--info);">
+          <i class="fas fa-file-invoice"></i>
+        </div>
+        Create Invoice
+      </a>
+
+      <a href="{% url 'payment_create' %}" class="qa">
+        <div class="qa-icon" style="background:var(--success-100);color:var(--success);">
+          <i class="fas fa-money-bill-wave"></i>
+        </div>
+        Record Payment
+      </a>
+
+      <a href="{% url 'announcement_create' %}" class="qa">
+        <div class="qa-icon" style="background:var(--danger-50);color:var(--red);">
+          <i class="fas fa-bullhorn"></i>
+        </div>
+        Announcement
+      </a>
+
+      <a href="{% url 'reports_home' %}" class="qa">
+        <div class="qa-icon" style="background:#F3E8FF;color:#9333EA;">
+          <i class="fas fa-file-alt"></i>
+        </div>
+        Reports
+      </a>
+
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
